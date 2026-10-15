@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom'
 export default function PlayerHelp() {
 	return (
 		<div className="mx-auto max-w-4xl space-y-6 p-6 text-sm">
-			<div className="flex items-center justify-between gap-4">
+			<div className="flex flex-wrap items-center justify-between gap-4">
 				<h1 className="text-2xl font-semibold">Bridge Hand Player Guide</h1>
-				<Link to="/player" className="text-sm text-sky-600 hover:underline">
-					Back to Player
-				</Link>
+				<nav aria-label="Guide navigation" className="flex flex-wrap gap-4 text-sky-700">
+					<Link to="/instructions" className="hover:underline">Preparation and printing guide</Link>
+					<Link to="/player" className="hover:underline">Back to Player</Link>
+				</nav>
 			</div>
 
 			<p className="leading-6 text-gray-700">
@@ -16,6 +17,16 @@ export default function PlayerHelp() {
 				stages: bid as South, check the resulting contract, then move into the
 				large-card play table.
 			</p>
+			<section className="space-y-2 rounded-lg border border-sky-200 bg-sky-50 p-4">
+				<h2 className="text-lg font-semibold">Try it with the teaching group</h2>
+				<p>
+					After the physical tables finish a hand, open that board from the Generator
+					with Play. Choose Set a contract instead if the discussion is about card
+					play. Ask the room for a plan, pause the computers to discuss a decision,
+					then use Computer card to advance the other seats one card at a time.
+					Replay hand lets the group compare a second line from the opening lead.
+				</p>
+			</section>
 
 			<section className="space-y-2">
 				<h2 className="text-lg font-semibold">1. Load A PBN</h2>
@@ -23,6 +34,11 @@ export default function PlayerHelp() {
 					<li>Use Load PBN to choose a local .pbn file.</li>
 					<li>Use the board arrows to move through every board in a multi-board file.</li>
 					<li>The player reads board, dealer, vulnerability, deal and auction.</li>
+					<li>
+						Play and Play Kept in the Generator open prepared boards directly, including
+						available Teacher Notes and auctions. A strict Dealer4 download contains
+						only the dealing information, so it will normally have no recorded auction.
+					</li>
 					<li>
 						A blank auction is valid. The Player explains that bidding is the first
 						task and waits for Start bidding before any computer seat calls.
@@ -97,6 +113,11 @@ export default function PlayerHelp() {
 						when North/South defend, North plays automatically and South remains
 						the learner hand.
 					</li>
+					<li>
+						Computer card play runs locally using what that player could know and
+						possible hidden deals. It makes no paid AI requests and can make mistakes;
+						it is different from double-dummy analysis with all cards known.
+					</li>
 				</ul>
 			</section>
 
@@ -133,8 +154,13 @@ export default function PlayerHelp() {
 					</li>
 					<li>
 						The hand on turn has a filled amber surround and a plain-language
-						“To play” label. Lower choices puts raised legal cards back into the
-						fan without playing one; Raise choices restores the teaching cue.
+						“To play” label. Lower legal choices puts raised legal cards back into the
+						fan without playing one; Raise legal choices restores the teaching cue.
+					</li>
+					<li>
+						Pause computers stops automatic pacing. Computer card advances one
+						computer-controlled card when available; Start computers resumes automatic
+						play. This lets the class pause at a decision without leaving the hand.
 					</li>
 					<li>
 						Replay hand restarts the current deal at the opening lead. The Felt
@@ -166,7 +192,7 @@ export default function PlayerHelp() {
 						teaching hand.
 					</li>
 					<li>
-						Space: show all auction calls before play; during play, toggle all
+						Space: show all calls in the recorded-auction comparison; during play, toggle all
 						hands visible.
 					</li>
 					<li>R: replay the recorded auction, or restart play from the first trick.</li>
@@ -229,6 +255,11 @@ export default function PlayerHelp() {
 						published Open and Closed room scores.
 					</li>
 					<li>
+						A higher North–South score is better. The result panel distinguishes
+						making your contract from doing better, worse or the same as the expert
+						tables, with the score difference for each reference result.
+					</li>
+					<li>
 						Competition replay and expert comparison are free and clearly attributed.
 						At an eligible South or learner-controlled North decision, the same compact,
 						manual AI nudge is available only through an authorised Coach account.
@@ -243,15 +274,16 @@ export default function PlayerHelp() {
 			<section className="space-y-2">
 				<h2 className="text-lg font-semibold">9. Current Limits</h2>
 				<ul className="ml-5 list-disc space-y-1 text-gray-700">
-					<li>The Save PBN button exports the current board, not the whole loaded file.</li>
+					<li>
+						Save PBN exports the current board with its teaching auction and contract,
+						not the whole loaded file. For a physical dealing machine, use Export
+						Dealer4 PBN in the Generator.
+					</li>
 					<li>
 						The automatic practice bidder uses a guided ACOL foundation and does not yet
 						model every competitive auction or convention.
 					</li>
-					<li>
-						Player 1 still exists in the codebase as a fallback, but normal app
-						links now open this classroom player.
-					</li>
+					<li>Computer play and Coach advice are discussion aids; review them against the teaching point.</li>
 				</ul>
 			</section>
 		</div>

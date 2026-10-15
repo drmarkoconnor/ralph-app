@@ -575,7 +575,7 @@ export default function ManualBoardBuilder({ nextBoardNumber, onAddBoard, onStat
 						</label>
 						<label className="block">
 							<span className="mb-1 block text-xs font-black uppercase tracking-wide text-slate-500">
-								Notes
+								Teacher Notes
 							</span>
 							<textarea
 								value={notes}

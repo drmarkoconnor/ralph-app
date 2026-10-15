@@ -1,370 +1,243 @@
-# Ralph Bridge Teaching App – Help & User Guide
-
-> Inclusive, plain‑English guide for teachers and learners. No technical
-> background assumed.
-
----
-
-## 1. What This App Does
-
-Ralph lets you:
-
-- Build custom bridge deals (drag cards into each seat)
-- Save a set of boards for a session
-- Export:
-  - PBN file (for archiving / other softwares)
-  - A printable PDF handout (2 boards per page) with diagrams, notes, and
-    optional makeable-contracts grid (overtricks)
-  - A Word handout (.docx) with one board per page using hard page breaks
-    (macOS‑reliable), NESW cross layout, and a centered mini makeables grid
-  - A Pages handout (.rtf) designed for Apple Pages (one board per page) with
-    full metadata
-- Teach and replay deals interactively in the Player screen: bid as South,
-  check the resulting contract, compare with a recorded auction when one is
-  available, then play the hand with large classroom card visuals
-- Open free, attributed competition replays and compare your North–South score
-  with the published expert tables
-
-Its goal is to reduce prep time and give consistent, well‑explained examples for
-club teaching.
-
----
-
-## 2. Core Concepts (Quick Glossary)
-
-Seat letters: N (North), E (East), S (South), W (West) – North/South are
-partners; East/West are partners. Dealer: First to act in the auction (rotates
-board by board). Vulnerability: Affects scoring (cycle follows the standard
-16‑board pattern automatically). Auction: The sequence of calls (bids and Pass)
-used to reach a final contract. Contract: The final agreed level and strain
-(e.g. 3♠, 4♥, 3NT). Declarer is the first player of the partnership who bid that
-strain. Handout: A PDF, Word (.docx), or Pages (.rtf) summary for students –
-includes hands and full metadata (Contract, Declarer, Theme, System, Interf,
-DDPar, Lead, Scoring, Auction if present, and Play Script if present). ACOL
-auction advice applies to PDF if enabled.
-
----
-
-## 3. Three Main Screens
-
-1. Deal Builder (Drag & Drop)
-   - Assemble, annotate, and save boards.
-2. Player
-   - Load boards and move through a clear bid, contract-check and card-play
-     sequence for teaching or self-study. The current Player is the V3
-     classroom player; the previous implementation remains in the codebase as
-     an unlinked fallback.
-3. Competition Replays
-   - Choose a reviewed event, start at its first board or pick a random one,
-     then use the normal Player and compare your finished score with the
-     published expert tables.
-
-You can prepare at home, then use only the Player view in class.
-
----
-
-## 4. Building Deals (Drag & Drop Screen)
-
-1. Start with a full deck at the left.
-2. Drag or tap to move cards onto each seat (N/E/S/W) until every seat has 13
-   cards.
-3. (Optional) Use keyboard entry mode if you prefer typing – each rank adds a
-   card to the current seat/suit.
-4. Add teaching metadata (theme, notes, suggested lead, etc.).
-5. (Optional) Enter an auction you already want to teach (just type calls
-   separated by spaces, use “P” for Pass).
-6. Click Save Hand – it’s stored in the session list.
-7. Repeat for as many boards as you need.
-
-Tip: If you don’t specify an auction, the automated advisor in the PDF can still
-generate one using the actual hands.
-
----
-
-## 5. Automated ACOL Auction Advice
-
-When you export the PDF, the system can generate a “Mainline” ACOL auction plus
-up to two sensible alternatives. What it does:
-
-- Analyses each seat’s High Card Points (HCP) and distribution.
-- Chooses the most typical opening (standard ACOL: 12+ to open; 1NT = 12‑14
-  balanced without a 5‑card major).
-- Suggests the partner’s response and (if relevant) opener’s rebid.
-- Stops after three passes following the last bid (normal bridge regulation).
-- Provides 2–3 quick “Key Points” bullets (why this auction; what to plan for).
-- Gives probabilities: Mainline (high likelihood) and alternatives (style or
-  judgment variations).
-
-Why this matters for teaching:
-
-- Consistency – every student sees the same logical reference auction.
-- Comparison – alternatives let you discuss style: “What if responder were more
-  conservative?”
-- Focus – the bullets keep attention on evaluation (fit, point range, plan)
-  rather than memorizing sequences.
-
-If you manually entered an auction in the builder, the Player preserves it as a
-read-only comparison. The learner still begins in the South practice auction;
-the advisor remains mainly a PDF pedagogical layer. You can compare the two
-sequences without replacing or rewinding the learner's work.
-
----
-
-## 6. Entering Your Own Auction vs Letting the Advisor Work
-
-| Scenario                                                             | Best Choice                            | Why                                                 |
-| -------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------- |
-| You have a precise teaching sequence (e.g. introducing a convention) | Manually enter auction                 | Ensures learners see your exact calls in the Player |
-| You want standard natural development                                | Let advisor fill it (PDF)              | Saves time; still accurate ACOL illustration        |
-| You want to contrast styles                                          | Enter one; compare with advisor output | Facilitates discussion (judgment vs system)         |
-| Early beginner lesson (focus on card play)                           | Minimal or simple auction              | Avoid cognitive overload                            |
-
----
-
-## 7. Using the Player for Teaching
-
-1. Load a PBN file in the Player.
-2. If the PBN has no auction, the Player opens with **First task: bid this
-   hand**. Blank auctions are valid input: they are deliberately completed in
-   the Player, not in the Generator.
-3. Choose **Start bidding**. Nothing bids before this acknowledgement. If the
-   lesson is intended to begin with card play, choose **Set a contract instead**.
-4. The bidding workspace shows South's compact hand, the auction and large
-   bidding controls. North, East and West then call automatically using the
-   guided ACOL rules until it is South's turn. The four-seat play table is kept
-   off screen so it cannot obscure the auction.
-5. Choose a legal call for South. Use **Restart auction** if the class wants to
-   explore the hand from the beginning again.
-6. If the PBN contains an auction, **Compare recorded auction** opens it as a
-   secondary, read-only teaching reference. Returning to practice preserves the
-   learner's auction exactly where it was left.
-7. When bidding ends, check the displayed **contract, declarer, opening leader
-   and learner role**, then choose **Confirm contract**.
-8. Choose **Start play** to move to the four-seat table, central trick area
-   and Last Trick reference panel. Computer-controlled seats play automatically;
-   the learner controls the appropriate North/South cards.
-
-During card play, a concealed hand is represented by a compact seat marker and
-the number of cards remaining. It never displays decorative card backs or an
-HCP total. Full cards are reserved for the learner's hand, any hand deliberately
-revealed by the teacher, and exposed dummy. Played cards remain in the central
-current-trick area so the action stays easy to follow across a room.
-
-If the practice auction is passed out, there is no card-play phase. Choose
-**Restart auction** to discuss another route or **Next board** to continue the
-lesson. A teacher who needs card play from that deal can instead set a contract.
-
-Keyboard controls:
-
-- Return: next call in the recorded-auction comparison only.
-- Right Arrow: next recorded call or, when manual pacing is available, the next
-  automatic card.
-- Left Arrow: previous recorded call or undo one card during play.
-- Up Arrow: during card play, reveal/hide the partner of the current teaching
-  hand.
-- Space: show all recorded-auction calls before play; during play, toggle all
-  hands.
-- R: replay the recorded comparison or restart card play.
-- P: choose **Present table**, or restore the normal Player view.
-
-Presenting the play table:
-
-- Choose **Present table** once; it enters the clean table view and asks the
-  browser for fullscreen.
-- The app header, navigation and Player toolbars are hidden so the table and
-  central trick occupy the projected display.
-- **Restore normal view · Esc** remains as the only presentation control.
-- If fullscreen is unavailable or denied, the clean table view still works
-  inside the browser page and play continues normally.
-
-Competition replays and the optional AI Coach:
-
-- Choose **Play a famous final** on the Home screen. Opening a pack, bidding,
-  card play, replay and the published result comparison are all free and do not
-  require an account.
-- The AI Coach appears only at a genuine learner decision and never runs by
-  itself. Without authorised access, it shows a small contact/sign-in card on
-  the Player rather than a large pop-up over the table.
-- AI nudges require the normal signed-in owner or subscriber access. Dismissing
-  the contact card leaves a small locked Coach button and does not affect play.
-- Every competition pack retains an official-source link and attribution.
-
-Linking auction to play:
-
-- If the auction suggests a major fit, ask how that affects trump management.
-- If the sequence suggests no-trumps, count sure winners and discuss entries.
-- If an edited auction changes the contract, compare the opening lead and play
-  priorities against the original PBN line.
-
----
-
-## 8. Handouts (PDF, Word, and Pages)
-
-PDF: Per page shows two boards; Word and Pages: each board starts on a new page
-deterministically.
-
-Per board includes:
-
-- Header: Board number, Dealer, Vulnerability
-- Hand Diagram: All four hands with suits in conventional layout
-- Metadata panel: Contract (if set), DD Par (if provided), Lead suggestion,
-  Theme, etc.
-- Notes: Your curated teaching points (if entered)
-- Optional Makeables mini‑grid (double‑dummy, shown as overtricks): in Word it
-  is centered with no title; in PDF it appears in the metadata/makeables area;
-  Pages uses a compatible text layout
-- Auction Advice (if enabled):
-  - Mainline auction table (columns N E S W)
-  - Key Points (≤3 bullets)
-  - Alternatives (probabilities + brief rationale)
-
-Visual alignment details (Word): the NESW cross has no borders; seat content is
-left‑aligned with a tiny tabbed indent so suit icons and ranks align in a clean
-column; N/S and E/W have subtle partnership shading. The mini makeables grid is
-centered and has no heading/title. Pages uses a clean, readable text layout
-optimised for Apple Pages.
-
-Students can annotate the physical handout; you can reference consistent bullet
-vocabulary across lessons (e.g. “Combined HCP” or “Aim for game” cues).
-
----
-
-## 9. Best Practices for Teaching with Auctions
-
-- Always tie a bid to either: (a) Point range, (b) Fit/length, (c) Shape
-  description, or (d) Forward plan.
-- Pause after the opening bid: ask what responder is evaluating (fit +
-  strength).
-- Highlight why a _Pass_ can be correct (reinforces discipline, not passivity).
-- Use the alternatives to show “What changes if responder upgrades?”
-- Emphasize plan bullets: shift students from bid‑naming to goal‑framing (“We
-  aim for 8+ major tricks” / “Count to 9 NT winners”).
-
----
-
-## 10. Troubleshooting & Common Questions
-
-Q: The PDF shows “No auction advice available (debug).” A: That appears if the
-advisor couldn’t build in time. Re‑export or ensure each seat has 13 cards.
-
-Q: The practice auction passed out. What happens? A: A passed-out board has no
-card play. The Player offers **Restart auction** and **Next board**. To use the
-deal for opening-lead or defensive-carding practice, set a teaching contract
-instead.
-
-Q: Unicode suit symbols differ between the hand diagram and auctions. A: For
-reliability, auction bids may show letters (S, H, D, C) where fonts could drop
-symbols. The card diagrams retain full symbols.
-
-Q: Word for Mac isn’t honoring page breaks. A: The app now generates native
-.docx with hard PageBreaks; each board will always begin on a new page in Word
-for Mac. For Apple Pages, use the provided .rtf export to avoid conversion
-issues from .docx/HTML.
-
-Q: Can I force a different opening (e.g. aggressive style)? A: South can make
-any legal choice in the practice auction. An auction entered in the builder is
-available separately through **Compare recorded auction**, and the advisor
-output (if generated) can prompt a “standard vs aggressive” discussion.
-
-Q: Why only a few bullets? A: Limiting cognitive load drives retention; you can
-extend in spoken teaching if needed.
-
----
-
-## 11. Suggested Lesson Flow Using Ralph
-
-1. Before class: Prepare 6–8 boards showing today’s theme; add short notes (one
-   concept per board).
-2. Export PDF & print (or share digitally).
-3. In class: For each board – preview theme, cover auction reasoning, then play.
-4. Ask students to predict dummy before revealing – reinforces auction
-   inference.
-5. Summarize: Revisit recurring bullet language across boards.
-
----
-
-## 12. Accessibility & Inclusivity Notes
-
-- Color coding is minimal; suit symbols use both shape and (for red) color
-  contrast.
-- Text bullets are concise and avoid jargon where possible (e.g. “limit raise”
-  appears only with context). Supplement verbally for new players.
-- Keyboard entry mode helps users with motor limitations who prefer typing to
-  dragging.
-
----
-
-## 13. Future Ideas (You Can Request)
-
-- Save/export an edited classroom auction back to PBN
-- Player convention settings such as weak twos, Stayman, transfers and splinters
-- Optional stronger / weaker style toggles for the advisor
-- Export to alternate teaching formats (HTML slide deck)
-- In‑app replay of recommended line of play with commentary
-- Expand the compact, manual AI nudge only after classroom testing; a larger
-  post-game analysis workspace remains a separate future feature
-- Add more reviewed, attributed competition packs after their reuse position
-  has been checked
-
-If something here feels unclear, note it—your feedback helps refine both the
-tool and the wording of automation bullets.
-
----
-
-## 14. Quick Reference Cheat Sheet
-
-Opening (ACOL):
-
-- 12–14 balanced, no 5‑card major: 1NT
-- 5‑card major (12+): 1♥ / 1♠ (choose longer; spades if equal)
-- Otherwise: Longest minor (prefer 1♦ with 4+ if equal) Responder (simplified in
-  advisor):
-- Raise with 3+ support (range scales partscore → game)
-- 1NT: 6–9 (no fit)
-- Pass: <6 and no fit Planning bullet patterns: Fit? Combined HCP? Path to
-  tricks? Danger hand?
-
----
-
-## 15. Getting Help
-
-If something breaks:
-
-- Re‑load the page (clears cache state).
-- Ensure each saved board has 52 total cards allocated.
-- Check browser console for a one‑line warning and report it.
-
-Enjoy streamlined prep and clearer auctions—spend class time on judgement and
-play, not admin.
-
----
-
-## Appendix: PBN Auction Input Formats
-
-To load a deal and start play quickly from a PBN, the app accepts standard PBN
-Auction blocks with flexible tokens:
-
-- Calls: use P or Pass; X (Double); XX (Redouble); bids like 1C, 1D, 1H, 1S, 1NT
-  … up to 7NT (case‑insensitive).
-- AP expands to Pass Pass Pass automatically.
-- Dealer can be N/E/S/W or 1/2/3/4 or spelled (North/East/…); vulnerability
-  accepts Both/All, Neither/Love/None, NS/EW.
-- The parser ignores non‑call noise characters that sometimes appear in exports
-  (e.g. $1, =1=).
-
-Quality‑of‑life normalization for fast start:
-
-- If your auction ends in a final bid but is missing the trailing passes (e.g.
-  “P P P 1NT”), the app will auto‑append the three final Pass calls so it
-  validates and the contract/declarer can be adopted immediately.
-- If an Auction is provided and validates, the Player automatically adopts its
-  final contract and declarer—no manual entry required.
-
-Examples that work:
-
-- Auction "N": 1NT AP → Final contract 1NT, declarer inferred.
-- Auction with minimal passes: P P P 1NT → auto‑completed to P P P 1NT P P P.
-- Mixed case and synonyms: Pass pass 2h X P 4H P P P.
-
-If an Auction is entirely absent, you can set Declarer/Level/Strain manually in
-the sidebar before starting play.
+# Ralph Bridge Teaching App — User Guide
+
+Updated 15 October 2026. This guide describes the current screens reached from
+Home. The in-app **Instructions** page covers preparation and printing;
+**Guide** in the Player opens the detailed Player Guide.
+
+## Prepare a set in the Generator
+
+Choose a teaching topic, board count and starting number in **Teaching Brief**.
+Check **ACOL Defaults** for the class, or use **Custom Constraints** to target
+point ranges. Generate the set, then review the individual hands. A **Fallback**
+badge means a hand may not meet the requested topic exactly.
+
+**Hide settings** collapses the left panel. **Show settings**, with its arrow,
+reopens it. The browser remembers your choice. With **Show help buttons**
+enabled, click or tap a question mark for a short explanation. Close it with
+**Got it**, Escape or a click outside.
+
+The **Manual Board Builder** also lets you select, drag or type known cards into
+N, E, S and W. **Random Fill** completes the unplaced cards without moving your
+choices. **Add Board** adds a complete deal to the generated list;
+**Add Random Board** adds a fresh random deal.
+
+For each board:
+
+- Leave **Keep** selected to include it in exports and **Play Kept**. Unticking
+  it preserves the board while leaving it out of the set.
+- **Regenerate** replaces the hand; **Remove** deletes it after confirmation.
+- Review its auction. **Blank** leaves it empty, **Suggest** offers a reference,
+  and **Apply** fills the auction. A blank auction is valid: you can bid the hand
+  or set a contract in the Player.
+- Write your teaching point or questions in **Teacher Notes**. These print in
+  the teacher PDF.
+
+Recent Generator work is normally restored from the same browser, including
+board grades and order. Browser storage is not a permanent backup. Download
+the PBN and teacher PDF before the session.
+
+## Arrange boards and packs
+
+Expand **Organise boards**. Each kept board has four optional labels:
+**Easy, Moderate, Difficult, Hard**. Click one to select it; click the selected
+label again to return to **Unrated**. Judge difficulty for the particular class.
+High-card points and double-dummy results do not assign these grades.
+
+**Pair by difficulty** puts similar grades beside one another, with unrated
+hands last. The up/down arrows let you adjust the order manually. The app shows
+the full play order and two alternating packs, A and B, including each pack's
+starting board. It flags missing or uneven grades instead of assuming the packs
+are equally suitable.
+
+With two appropriate hands at each level, a newly numbered set looks like this:
+
+| Difficulty | Odd pack | Even pack |
+| --- | --- | --- |
+| Easy | Board 1 | Board 2 |
+| Moderate | Board 3 | Board 4 |
+| Difficult | Board 5 | Board 6 |
+| Hard | Board 7 | Board 8 |
+
+With three physical copies of the eight boards:
+
+- **Three tables:** each receives 1–8 and progresses Easy, Easy, Moderate,
+  Moderate, Difficult, Difficult, Hard, Hard.
+- **Four to six tables:** split the copies into odd and even packs. Each table
+  starts with its first listed board and progresses Easy → Moderate → Difficult
+  → Hard. Swap packs after completing the four boards.
+
+Declarer is shown where a completed auction establishes it. Check the seats as
+well as the grades to spread declarer practice; grading alone cannot guarantee
+the same experience for all four players.
+
+### Boards already physically dealt
+
+Moving or pairing boards changes their play and print order while preserving
+their numbers, dealer, vulnerability and cards. Use the displayed **Pack A / B**
+lists to distribute them. Those packs are labelled odd/even only when their
+actual board numbers match. **Undo last change** is available until you edit a
+board elsewhere.
+
+### Renumber before dealing a fresh set
+
+Use the separate **Renumber before dealing** action. Choose a starting number
+and inspect the old/new number, dealer and vulnerability preview before applying.
+
+- Cards stay in their original compass seats.
+- The new numbers use the standard dealer and vulnerability cycle.
+- When the dealer changes, the previous auction and suggested auction are
+  cleared because their calls belong to the old dealer sequence.
+- A dealer or vulnerability change flags the auction and **Teacher Notes** for
+  review. Notes are preserved for you to check and edit.
+- Follow the review link to each affected board and choose **Mark lesson
+  reviewed** when satisfied. Export and play remain unavailable for affected
+  boards until reviewed.
+- Duplicate numbers are rejected. A new number cannot clash with an excluded
+  board; choose another range or remove that excluded board first.
+
+For an already-dealt set, use the ordinary move controls and pack lists so the
+screen continues to match the numbered plastic boards.
+
+## Read the double-dummy grid
+
+**Double-dummy tricks** shows total tricks from **0 to 13**, for each declarer
+N/E/S/W in clubs, diamonds, hearts, spades and no-trumps. It assumes all cards
+are known and both sides play perfectly. It is not a forecast of the class's
+result, a contract level, or a difficulty rating.
+
+The app calculates the grid in the background. A failed calculation offers
+**Retry analysis**. PDF export waits for pending results and clearly marks any
+unavailable table.
+
+## Print the teacher reference and export for Dealer4
+
+**Export PDF** includes kept boards in the current order. The established hand
+diagram sizes and two-board A4 layout are retained. Each hand still shows its
+HCP; a dedicated double-dummy area also shows partnership totals. **Teacher
+Notes** remain in a separate area.
+
+When a set has been graded or organised, the **Teacher distribution guide is
+page one**. It gives the full play order, Pack A and B sequences, grades,
+declarer where established, and original numbers where relevant. The board
+pages follow. This full-hand reference is intended for the teacher.
+
+**Export Dealer4 PBN** produces the strict dealing format. The current board
+order and any explicitly applied new numbers are reflected in that file.
+Auctions, notes, grades, pack instructions and double-dummy tables are not
+added to it.
+
+Use **Play** or **Play Kept** to open generated hands directly in the Player,
+including their available Teacher Notes and auctions. The Player's own **Save PBN**
+saves the current board with its teaching auction and contract; use the
+Generator's **Export Dealer4 PBN** for the physical dealing machine.
+
+## Use the Player with a teaching group
+
+A short shared demonstration can follow the physical tables' play:
+
+1. Open one of today's boards with **Play**, or **Load PBN** in the Player.
+2. Choose **Start bidding** and let the class discuss South's calls. North,
+   East and West bid automatically until South's turn. To concentrate on play,
+   choose **Set a contract instead**.
+3. Check the displayed contract, declarer, opening leader and learner role.
+   **Confirm contract**, then **Start play**. Dummy appears after the opening
+   lead.
+4. Ask the room for a plan. **Pause computers** stops automatic pacing;
+   **Computer card** advances one computer card when available. Use **Teacher
+   tools** to reveal a hand for discussion.
+5. Choose **Present table** for the projector. **Replay hand** returns to the
+   opening lead so the group can compare another line.
+
+If a recorded auction is present, **Compare recorded auction** opens a separate,
+read-only reference. Returning to practice preserves South's auction. The
+practice bidder provides an ACOL foundation, but does not model every convention
+or competitive decision. Review its suggestions as teaching examples.
+
+The learner controls South and, when North/South declare, their partnership's
+cards. When North declares, the table rotates to put North at the bottom. When
+North/South defend, North plays automatically. Computer play runs locally using
+available information and possible hidden deals; it can make mistakes and can
+differ from perfect-information double dummy.
+
+### Display and presentation
+
+- Concealed hands show a seat marker, a small card-back swatch and the number
+  of cards remaining, without revealing their HCP or cards.
+- Aligned suit lanes help compare the partnership hands. Dummy places trumps
+  at the left, or clubs in no-trumps. Only legal cards can be played.
+- The hand on turn has an amber surround. **Lower legal choices** and **Raise
+  legal choices** change the cue without playing a card.
+- The current trick and **Last Trick** panel let the class follow the play.
+- **Teacher tools** offers four felt colours and five card designs: Broadcast
+  clarity, Classic courts, Jumbo bridge, Linen heritage and Four-colour
+  teaching. The browser remembers the selection.
+- **Present table** requests fullscreen and hides surrounding controls.
+  **Restore normal view · Esc** returns to the usual screen. If fullscreen is
+  unavailable, the clean presentation still works within the page.
+
+### Keyboard shortcuts
+
+Use these with focus on the table, rather than inside a button or text field:
+
+| Key | Action |
+| --- | --- |
+| Return | Next call in the recorded-auction comparison |
+| Right Arrow | Next recorded call, or one computer card when available |
+| Left Arrow | Previous recorded call, or undo one card in play |
+| Up Arrow | Reveal/hide the partner of the current teaching hand |
+| Space | Show all recorded calls, or toggle visible hands during play |
+| R | Replay the recorded auction, or restart the hand |
+| P | Present the table / restore the normal view |
+| Page Up / Page Down, or [ / ] | Previous / next board |
+
+A passed-out auction has no card-play phase. Use **Restart auction**, move to
+another board, or set a teaching contract instead.
+
+## Bridge Play School
+
+Choose **Guided Lessons** on Home. The original lessons cover planning, entries,
+finesses, suit combinations, trumps, defence and ACOL bidding from beginner to
+expert level. Filter by topic and level, then start a lesson.
+
+At the key decision, choose an answer before revealing the principle. Relevant
+visible cards are highlighted on the table. Completion progress is saved in the
+current browser. The lessons run locally without an account or AI requests.
+**Download course PBN** exports the deals for separate classroom use.
+
+## Competition replays and optional Coach
+
+**Play a famous final** opens attributed competition sets. Start at the first
+board or choose a random one. After playing, the result panel compares your
+North–South score with the published table results: higher is better for
+North–South. Making a contract and outperforming the expert tables are separate
+questions; read the score differences alongside the contract result.
+
+Ordinary play, guided lessons and competition comparisons are free and do not
+require a Coach account. The optional **AI Coach** supplies a requested nudge at
+an eligible learner decision. It requires authorised access and never runs
+automatically. Dismiss the sign-in/contact offer to continue playing normally.
+
+## Common questions
+
+**Why didn't the board number change when I moved it?** Moving preserves the
+physical board identity. Follow the Pack A/B lists, or use the separate renumber
+preview before dealing a new set.
+
+**Why is export disabled?** Read the message above the boards. An affected lesson
+may still need review after renumbering, or a board number may be invalid or
+duplicated.
+
+**Why did my auction disappear after renumbering?** A changed dealer changes who
+made each call. Review the hand and enter an appropriate auction, or leave it
+blank for later bidding. The Teacher Notes are preserved for review.
+
+**Why does the Dealer4 file omit the teaching material?** It is the compact
+dealing file. Use the teacher PDF for notes and analysis, or Play Kept for the
+teaching view.
+
+**Why does the computer take fewer tricks than double dummy?** The grid assumes
+perfect play with every card known. Practice play uses incomplete information
+and can also make mistakes; the difference can be useful for discussion.
+
+**How do I report a problem?** Note the board number, the action taken and any
+message shown. Keep the PBN and teacher PDF so the hand can be reproduced.

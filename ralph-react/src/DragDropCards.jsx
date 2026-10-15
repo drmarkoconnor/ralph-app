@@ -2591,7 +2591,7 @@ export default function DragDropCards({ meta, setMeta }) {
 								{/* Notes */}
 								<div className="space-y-1">
 									<div className="text-sm font-semibold text-gray-800">
-										Notes
+										Teacher Notes
 									</div>
 									<textarea
 										className={`border rounded px-2 py-1 text-[12px] h-20 w-full ${
@@ -2603,7 +2603,7 @@ export default function DragDropCards({ meta, setMeta }) {
 										onChange={(e) =>
 											setMeta?.((m) => ({ ...m, notesDraft: e.target.value }))
 										}
-										placeholder="Teaching notes for this hand..."
+										placeholder="Teacher Notes for this hand..."
 									/>
 									<div className="flex items-center gap-2">
 										<button

@@ -64,7 +64,7 @@ const slides = [
 		audio: '/walkthrough/audio/09-teacher-notes.mp3',
 		title: 'Edit Teacher Notes',
 		narration:
-			'Teacher notes can be adjusted before export, so the same deal can carry the exact reminders you want when answering student questions.',
+			'Teacher Notes can be adjusted before export, so the same deal can carry the exact reminders you want when answering student questions.',
 	},
 	{
 		image: '/walkthrough/10-export-options.png',

@@ -4,6 +4,10 @@ import { BoardZ } from '../schemas/board'
 import { exportBoardPBN } from '../pbn/export'
 import ManualBoardBuilder from '../generator-v2/ManualBoardBuilder'
 import HintBubble from '../generator-v2/HintBubble'
+import BoardOrganiser from '../generator-v2/BoardOrganiser'
+import { difficultyLabel, getBoardExportIssue, getTeachingPlan } from '../generator-v2/boardOrganisation'
+import DoubleDummyGrid from '../generator-v2/DoubleDummyGrid'
+import useGeneratorDoubleDummy from '../generator-v2/useGeneratorDoubleDummy'
 import {
 	ACOL_PROFILE_OPTIONS,
 	DEFAULT_ACOL_SETTINGS,
@@ -33,6 +37,7 @@ const DEFAULT_META = {
 }
 const PLAYER_HANDOFF_KEY = 'ralph-player-handoff-v1'
 const GENERATOR_STATE_KEY = 'ralph-generator2-state-v1'
+const SETTINGS_OPEN_KEY = 'ralph-generator2-settings-open'
 const AUTOSAVE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 
 const suitTone = {
@@ -196,11 +201,11 @@ function BoardDiagram({ board }) {
 	)
 }
 
-function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, showHints = true }) {
+function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, analysis, onRetryAnalysis, pack, showHints = true }) {
 	const callCount = normalizeAuctionText(board.auctionText).length
 	const suggestedAuction = String(board.suggestedAuctionText || '').trim()
 	return (
-		<article className="rounded-xl border border-slate-200 bg-white shadow-sm">
+		<article id={`review-${board.id}`} className="@container scroll-mt-4 rounded-xl border border-slate-200 bg-white shadow-sm">
 			<header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-4 py-3">
 				<div>
 					<div className="flex flex-wrap items-center gap-2">
@@ -211,6 +216,7 @@ function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, show
 						<span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">
 							{board.topicTitle}
 						</span>
+						{pack && <span className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-800">{difficultyLabel(board.difficulty)} · Pack {pack}</span>}
 						{board.quality === 'fallback' && (
 							<span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
 								Fallback
@@ -219,6 +225,7 @@ function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, show
 					</div>
 					<p className="mt-1 text-sm font-medium text-slate-500">
 						Dealer {board.dealer} - Vul {board.vul} - {callCount || 'No'} auction calls
+						{board.originalNumber != null && board.originalNumber !== board.number ? ` - Originally board ${board.originalNumber}` : ''}
 					</p>
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
@@ -250,9 +257,19 @@ function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, show
 					</button>
 				</div>
 			</header>
-			<div className="grid gap-4 p-4 xl:grid-cols-[1.35fr_0.85fr]">
+			{board.needsTeachingReview && (
+				<div className="mx-4 mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+					<p className="font-bold">Review this lesson after renumbering</p>
+					<p className="mt-1">{board.teachingReviewReason} Check the auction and Teacher Notes below before exporting.</p>
+					<button type="button" onClick={() => onUpdate({ needsTeachingReview: false })} className="mt-2 rounded-md border border-amber-400 bg-white px-3 py-2 font-bold hover:bg-amber-100">
+						Mark lesson reviewed
+					</button>
+				</div>
+			)}
+			<div className="grid min-w-0 gap-4 p-4 @[70rem]:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.85fr)]">
 				<BoardDiagram board={board} />
-				<div className="space-y-4">
+				<div className="min-w-0 space-y-4">
+					<DoubleDummyGrid analysis={analysis} onRetry={onRetryAnalysis} showHints={showHints} />
 					<label className="block">
 						<span className="mb-1 block text-xs font-black uppercase tracking-wide text-slate-500">
 							Auction For Export
@@ -291,17 +308,22 @@ function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, show
 							</div>
 						</div>
 					)}
-					<label className="block">
-						<span className="mb-1 block text-xs font-black uppercase tracking-wide text-slate-500">
-							Teacher Notes
-						</span>
+					<div>
+						<div className="mb-1 flex items-center gap-2">
+							<label htmlFor={`teacher-notes-${board.id}`} className="text-xs font-black uppercase tracking-wide text-slate-500">Teacher Notes</label>
+							<HintBubble enabled={showHints} title="Teacher Notes">
+								<p>Add the lesson point, likely pitfalls or prompts you want beside this hand. These words appear in the Teacher Notes area of the teacher PDF.</p>
+								<p>They stay with the hand when you reorder the set. Dealer4 PBN exports contain the dealing information only.</p>
+							</HintBubble>
+						</div>
 						<textarea
+							id={`teacher-notes-${board.id}`}
 							value={board.notes}
 							onChange={(event) => onUpdate({ notes: event.target.value })}
 							rows={7}
 							className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium leading-relaxed text-slate-900 shadow-inner outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
 						/>
-					</label>
+					</div>
 				</div>
 			</div>
 		</article>
@@ -506,6 +528,23 @@ export default function GeneratorV2() {
 	const [status, setStatus] = useState(restored.status || 'Choose a topic, then generate a set.')
 	const [pbnExportIssues, setPbnExportIssues] = useState([])
 	const [showHints, setShowHints] = useState(restored.showHints ?? true)
+	const [settingsOpen, setSettingsOpen] = useState(() => {
+		try {
+			return window.localStorage.getItem(SETTINGS_OPEN_KEY) !== 'false'
+		} catch {
+			return true
+		}
+	})
+	const [pdfBusy, setPdfBusy] = useState(false)
+	const { analysisById, retry: retryAnalysis, prepareForExport } = useGeneratorDoubleDummy(boards)
+
+	useEffect(() => {
+		try {
+			window.localStorage.setItem(SETTINGS_OPEN_KEY, String(settingsOpen))
+		} catch {
+			// The panel still works if browser storage is unavailable.
+		}
+	}, [settingsOpen])
 
 	useEffect(() => {
 		if (typeof window === 'undefined') return
@@ -539,6 +578,8 @@ export default function GeneratorV2() {
 
 	const selectedTopic = useMemo(() => topicFromId(presetId), [presetId])
 	const keptBoards = boards.filter((board) => board.keep)
+	const teachingPlan = useMemo(() => getTeachingPlan(boards), [boards])
+	const keptExportIssue = getBoardExportIssue(keptBoards)
 	const nextBoardNumber = useMemo(() => {
 		if (!boards.length) return Number(startBoard) || 1
 		return Math.max(...boards.map((board) => Number(board.number) || 0)) + 1
@@ -654,6 +695,7 @@ export default function GeneratorV2() {
 
 	const exportPbn = async (options = {}) => {
 		if (!keptBoards.length) return
+		if (keptExportIssue) { setStatus(keptExportIssue); return }
 		try {
 			const pbn = await buildPbnForBoards(keptBoards, { ...options, dealer4Mode: true })
 			const filenameSuffix = options.omitAuctions ? '-no-auctions' : ''
@@ -673,6 +715,8 @@ export default function GeneratorV2() {
 
 	const playBoards = async (items, label = 'Generator 2') => {
 		if (!items.length) return
+		const issue = getBoardExportIssue(items.map((board) => ({ ...board, keep: true })))
+		if (issue) { setStatus(issue); return }
 		try {
 			const pbn = await buildPbnForBoards(items, { dealer4Mode: false })
 			window.sessionStorage.setItem(
@@ -710,20 +754,27 @@ export default function GeneratorV2() {
 	}
 
 	const exportPdf = async () => {
-		if (!keptBoards.length) return
+		if (!keptBoards.length || pdfBusy) return
+		if (keptExportIssue) { setStatus(keptExportIssue); return }
+		setPdfBusy(true)
+		setStatus('Preparing the teacher PDF and double-dummy tables…')
 		try {
 			const { generateGenerator2Pdf } = await import('../generator-v2/generator2Pdf')
+			const analysedBoards = await prepareForExport(keptBoards)
 			await generateGenerator2Pdf(
-				keptBoards.map((board) => ({
+				analysedBoards.map((board) => ({
 					...board,
 					auctionText: normalizeAuctionText(board.auctionText).join(' '),
 				})),
 				meta,
 			)
-			setStatus(`Downloaded ${keptBoards.length} boards as a compact teacher PDF.`)
+			const unavailable = analysedBoards.filter((board) => board.doubleDummy?.status !== 'ready').length
+			setStatus(`Downloaded ${analysedBoards.length} boards as a compact teacher PDF.${unavailable ? ` Double-dummy analysis is marked unavailable on ${unavailable} board${unavailable === 1 ? '' : 's'}; retry analysis to include those tables.` : ''}`)
 		} catch (error) {
 			console.error('Generator 2 PDF export failed', error)
-			setStatus('PDF export failed. Check the board notes and try again.')
+			setStatus('PDF export failed. Check the Teacher Notes and try again.')
+		} finally {
+			setPdfBusy(false)
 		}
 	}
 
@@ -738,9 +789,14 @@ export default function GeneratorV2() {
 						</p>
 					</div>
 					<nav className="flex flex-wrap items-center gap-2 text-sm font-bold">
+						<button type="button" aria-expanded={settingsOpen} aria-controls="generator-settings" onClick={() => setSettingsOpen((open) => !open)} className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-sky-600">
+							<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 ${settingsOpen ? '' : 'rotate-180'}`}><path d="m12 5-5 5 5 5" /></svg>
+							{settingsOpen ? 'Hide settings' : 'Show settings'}
+						</button>
 						<Link to="/" className="rounded-md bg-slate-100 px-3 py-2 text-slate-800 hover:bg-slate-200">
 							Home
 						</Link>
+						<Link to="/instructions" className="rounded-md bg-slate-100 px-3 py-2 text-slate-800 hover:bg-slate-200">Guide</Link>
 						<Link to="/player" className="rounded-md bg-emerald-700 px-3 py-2 text-white hover:bg-emerald-800">
 							Player
 						</Link>
@@ -748,8 +804,8 @@ export default function GeneratorV2() {
 				</div>
 			</header>
 
-			<main className="mx-auto grid max-w-[1500px] gap-5 px-5 py-5 xl:grid-cols-[370px_1fr]">
-				<aside className="space-y-4 xl:sticky xl:top-4 xl:self-start">
+			<main className={`mx-auto grid gap-5 px-3 py-5 sm:px-5 ${settingsOpen ? 'max-w-[1500px] xl:grid-cols-[370px_minmax(0,1fr)]' : 'max-w-[1360px] grid-cols-[minmax(0,1fr)]'}`}>
+				<aside id="generator-settings" hidden={!settingsOpen} className="min-w-0 space-y-4 xl:sticky xl:top-4 xl:self-start">
 					<section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
 						<div className="mb-4 flex items-start justify-between gap-3">
 							<div>
@@ -760,7 +816,7 @@ export default function GeneratorV2() {
 						<div className="space-y-3">
 							<div className="flex items-center justify-between gap-3 rounded-md bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800">
 								<label className="flex flex-1 items-center justify-between gap-3">
-									<span>Show hover hints</span>
+									<span>Show help buttons</span>
 									<input type="checkbox" checked={showHints} onChange={(event) => setShowHints(event.target.checked)} />
 								</label>
 								<HintBubble enabled={showHints} align="left">
@@ -1031,7 +1087,7 @@ export default function GeneratorV2() {
 					</section>
 				</aside>
 
-				<section className="space-y-4">
+				<section className="min-w-0 space-y-4">
 					<ManualBoardBuilder
 						nextBoardNumber={nextBoardNumber}
 						onAddBoard={addManualBoard}
@@ -1048,32 +1104,33 @@ export default function GeneratorV2() {
 										Only kept boards are exported or opened by Play Kept. Remove deletes a board from this list.
 									</HintBubble>
 								</div>
-								<p className="mt-1 text-sm font-semibold text-slate-500">{status}</p>
+									<p role="status" className="mt-1 text-sm font-semibold text-slate-500">{status}</p>
 							</div>
 							<div className="flex flex-wrap items-center gap-2">
 								<button
 									type="button"
-									disabled={!keptBoards.length}
+									disabled={!keptBoards.length || !!keptExportIssue}
 									onClick={() => exportPbn()}
 									className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-black text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40">
 									Export Dealer4 PBN
 								</button>
 								<button
 									type="button"
-									disabled={!keptBoards.length}
+									disabled={!keptBoards.length || pdfBusy || !!keptExportIssue}
 									onClick={exportPdf}
 									className="rounded-md bg-rose-700 px-4 py-2 text-sm font-black text-white hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-40">
-									Export PDF
+									{pdfBusy ? 'Preparing PDF…' : 'Export PDF'}
 								</button>
 								<button
 									type="button"
-									disabled={!keptBoards.length}
+									disabled={!keptBoards.length || !!keptExportIssue}
 									onClick={() => playBoards(keptBoards, 'Generator 2 kept boards')}
 									className="rounded-md bg-slate-900 px-4 py-2 text-sm font-black text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40">
 									Play Kept
 								</button>
 							</div>
 						</div>
+						{keptExportIssue && <p role="alert" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-950">{keptExportIssue}</p>}
 						{warnings.length > 0 && (
 							<div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
 								{warnings.map((warning) => (
@@ -1106,11 +1163,16 @@ export default function GeneratorV2() {
 						)}
 					</div>
 
+					{boards.length > 0 && <BoardOrganiser boards={boards} showHints={showHints} onChange={(items, message) => { setBoards(items); setPbnExportIssues([]); setStatus(message) }} />}
+
 					{boards.length ? (
 						boards.map((board) => (
 							<BoardReviewCard
 								key={board.id}
 								board={board}
+								analysis={analysisById[board.id]}
+								onRetryAnalysis={() => retryAnalysis(board.id)}
+								pack={teachingPlan.isOrganised && board.keep ? (teachingPlan.packs[0].boards.includes(board) ? 'A' : 'B') : ''}
 								onUpdate={(patch) => updateBoard(board.id, patch)}
 								onRegenerate={() => regenerateBoard(board)}
 								onPlay={() => playBoards([board], `Generator 2 board ${board.number}`)}
@@ -1122,7 +1184,7 @@ export default function GeneratorV2() {
 						<div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
 							<h2 className="text-xl font-black text-slate-900">No boards yet</h2>
 							<p className="mx-auto mt-2 max-w-xl text-sm font-medium text-slate-500">
-								Generator 2 starts from a teaching topic or a custom HCP pattern. Generate a set, review the auctions and notes, then export PBN and PDF.
+								Generator 2 starts from a teaching topic or a custom HCP pattern. Generate a set, review the auctions and Teacher Notes, then export PBN and PDF.
 							</p>
 							<button
 								type="button"

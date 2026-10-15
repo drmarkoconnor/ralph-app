@@ -1,4 +1,5 @@
-import { SEATS, SUITS, hcp, partnershipHcp, suitLengths } from './generatorV2Engine'
+import { SEATS, SUITS, hcp, partnershipHcp, suitLengths } from './generatorV2Engine.js'
+import { difficultyLabel, getTeachingPlan } from './boardOrganisation.js'
 
 const RANK_VALUE = {
 	A: 14,
@@ -157,7 +158,51 @@ function drawAuction(doc, board, x, y, w, options = {}) {
 	return y + 10 + Math.min(rows.length, maxRows) * rowGap
 }
 
-function drawCompactBoard(doc, board, meta, x, y, w, h) {
+function drawDoubleDummy(doc, board, x, y, w) {
+	drawPanel(doc, x, y, w, 25, 'Double dummy')
+	doc.setFont('helvetica', 'normal')
+	doc.setFontSize(5.8)
+	doc.setTextColor(71, 85, 105)
+	doc.text('0-13 tricks', x + w - 3, y + 6, { align: 'right' })
+	const strains = ['C', 'D', 'H', 'S', 'NT']
+	const table = board.doubleDummy?.table
+	const complete = board.doubleDummy?.status === 'ready' && strains.every((strain) =>
+		SEATS.every((seat) => Number.isInteger(table?.[strain]?.[seat]) && table[strain][seat] >= 0 && table[strain][seat] <= 13),
+	)
+	if (complete) {
+		const firstColumn = x + 13
+		const columnGap = (w - 17) / 4
+		doc.setFont('helvetica', 'bold')
+		doc.setFontSize(6.6)
+		strains.forEach((strain, index) => {
+			doc.text(strain, firstColumn + index * columnGap, y + 9.6, { align: 'center' })
+		})
+		SEATS.forEach((seat, row) => {
+			const rowY = y + 12.2 + row * 2.6
+			doc.setTextColor(71, 85, 105)
+			doc.setFont('helvetica', 'bold')
+			doc.text(seat, x + 4, rowY)
+			doc.setTextColor(15, 23, 42)
+			doc.setFont('helvetica', 'normal')
+			strains.forEach((strain, col) => {
+				doc.text(String(table[strain][seat]), firstColumn + col * columnGap, rowY, { align: 'center' })
+			})
+		})
+	} else {
+		doc.setFontSize(7)
+		doc.setTextColor(71, 85, 105)
+		const unavailable = board.doubleDummy?.status === 'error' || board.doubleDummy?.status === 'ready'
+		doc.text(unavailable ? 'Result unavailable' : 'Not calculated', x + 4, y + 13)
+		doc.setFontSize(6)
+		doc.text('No trick estimates shown.', x + 4, y + 17)
+	}
+	doc.setFont('helvetica', 'normal')
+	doc.setFontSize(6)
+	doc.setTextColor(71, 85, 105)
+	doc.text(`HCP: NS ${partnershipHcp(board.hands, 'NS')}   EW ${partnershipHcp(board.hands, 'EW')}`, x + 4, y + 23.1)
+}
+
+function drawCompactBoard(doc, board, meta, x, y, w, h, teaching = {}) {
 	doc.setDrawColor(203, 213, 225)
 	doc.setFillColor(255, 255, 255)
 	doc.roundedRect(x, y, w, h, 2, 2, 'FD')
@@ -176,11 +221,11 @@ function drawCompactBoard(doc, board, meta, x, y, w, h) {
 	const leftW = 54
 	const handX = x + leftW + 9
 	const handY = y + 20
-	drawPanel(doc, x + 4, y + 16, leftW - 7, 34, 'Comments')
+	drawPanel(doc, x + 4, y + 16, leftW - 7, 34, 'Teacher Notes')
 	doc.setFont('helvetica', 'normal')
 	doc.setFontSize(6.8)
 	doc.setTextColor(15, 23, 42)
-	const noteLines = doc.splitTextToSize(safeText(board.notes || 'No comments recorded.'), leftW - 14).slice(0, 7)
+	const noteLines = doc.splitTextToSize(safeText(board.notes || 'No teacher notes recorded.'), leftW - 14).slice(0, 7)
 	doc.text(noteLines, x + 7, y + 26, { lineHeightFactor: 1.12 })
 
 	drawPanel(doc, x + 4, y + 54, leftW - 7, 35, 'Auction')
@@ -191,15 +236,19 @@ function drawCompactBoard(doc, board, meta, x, y, w, h) {
 		rowGap: 5,
 	})
 
-	drawPanel(doc, x + 4, y + 93, leftW - 7, 25, 'Point Count')
-	doc.setFont('helvetica', 'bold')
-	doc.setFontSize(7.2)
-	doc.setTextColor(15, 23, 42)
-	doc.text(`NS ${partnershipHcp(board.hands, 'NS')}`, x + 7, y + 103)
-	doc.text(`EW ${partnershipHcp(board.hands, 'EW')}`, x + 28, y + 103)
-	SEATS.forEach((seat, index) => {
-		doc.text(`${seat} ${hcp(board.hands[seat])}`, x + 7 + (index % 2) * 21, y + 111 + Math.floor(index / 2) * 5)
-	})
+	drawDoubleDummy(doc, board, x + 4, y + 93, leftW - 7)
+	if (teaching.active) {
+		doc.setFont('helvetica', 'bold')
+		doc.setFontSize(7)
+		doc.setTextColor(15, 23, 42)
+		doc.text(`${difficultyLabel(board.difficulty)}${teaching.pack ? ` | Pack ${teaching.pack}` : ''}`, x + 7, y + 123)
+		const provenance = board.originalNumber != null && board.originalNumber !== board.number
+			? `Originally board ${board.originalNumber}`
+			: ''
+		doc.setFont('helvetica', 'normal')
+		doc.setFontSize(6.2)
+		doc.text(board.needsTeachingReview ? 'Teaching review required' : provenance, x + 7, y + 127)
+	}
 
 	doc.setDrawColor(226, 232, 240)
 	doc.roundedRect(x + leftW + 2, y + 16, w - leftW - 6, h - 22, 2, 2, 'S')
@@ -214,7 +263,7 @@ function drawCompactBoard(doc, board, meta, x, y, w, h) {
 	drawHand(doc, 'S', board.hands.S, handX + 35, handY + 88, mini)
 }
 
-function drawBoardPage(doc, boards, meta) {
+function drawBoardPage(doc, boards, meta, teachingByBoard) {
 	const pageW = 210
 	const pageH = 297
 	const margin = 12
@@ -223,7 +272,7 @@ function drawBoardPage(doc, boards, meta) {
 	const slotH = 132
 	const gap = 8
 	boards.forEach((board, index) => {
-		drawCompactBoard(doc, board, meta, margin, 10 + index * (slotH + gap), pageW - margin * 2, slotH)
+		drawCompactBoard(doc, board, meta, margin, 10 + index * (slotH + gap), pageW - margin * 2, slotH, teachingByBoard.get(board))
 	})
 
 	doc.setFont('helvetica', 'normal')
@@ -234,15 +283,101 @@ function drawBoardPage(doc, boards, meta) {
 	})
 }
 
-export async function generateGenerator2Pdf(boards, meta = {}) {
+function drawTeachingGuide(doc, plan, meta) {
+	const margin = 16
+	const width = 178
+	let y = 0
+	let guidePage = 0
+	function newPage() {
+		if (guidePage > 0) doc.addPage()
+		guidePage += 1
+		doc.setFont('helvetica', 'bold')
+		doc.setFontSize(17)
+		doc.setTextColor(15, 23, 42)
+		doc.text('Teacher distribution guide', margin, 20)
+		doc.setFont('helvetica', 'normal')
+		doc.setFontSize(8)
+		doc.setTextColor(71, 85, 105)
+		doc.text(safeText(meta.event || 'Teaching boards'), margin, 27)
+		doc.text(`Guide ${guidePage}`, 194, 286, { align: 'right' })
+		y = 37
+	}
+	function ensureSpace(height) {
+		if (y + height > 276) newPage()
+	}
+	function paragraph(text, { bold = false, color = [71, 85, 105], gap = 5 } = {}) {
+		doc.setFont('helvetica', bold ? 'bold' : 'normal')
+		doc.setFontSize(9)
+		const lines = doc.splitTextToSize(safeText(text), width)
+		for (const line of lines) {
+			ensureSpace(5)
+			doc.setFont('helvetica', bold ? 'bold' : 'normal')
+			doc.setFontSize(9)
+			doc.setTextColor(...color)
+			doc.text(line, margin, y)
+			y += 4.6
+		}
+		y += gap
+	}
+	newPage()
+	paragraph('Play each pack in the order shown, starting with its first board. Swap packs when complete.')
+	paragraph(`Full set: ${plan.fullOrder.map((board) => board.number).join(' > ')}`, { bold: true })
+	plan.packs.forEach((pack) => {
+		paragraph(`${pack.label}: ${pack.boards.map((board) => `${board.number} (${difficultyLabel(board.difficulty)})`).join(' > ')}`, { bold: true })
+	})
+	if (plan.renumbered) {
+		paragraph('This set has been renumbered. The Original column identifies each source board; use the new board numbers when dealing this set.')
+	} else if (plan.orderChanged) {
+		paragraph('Physical board numbers are preserved. Follow the pack lists and play order above when distributing existing boards.')
+	}
+	paragraph('Difficulty labels are the teacher\'s assessment for this group. Double-dummy grids show total tricks with all cards known and perfect play.')
+	plan.warnings.forEach((warning) => paragraph(`Check: ${warning}`, { color: [146, 64, 14] }))
+	const columnX = [margin + 2, margin + 21, margin + 42, margin + 62, margin + 102, margin + 138]
+	function tableHeading() {
+		ensureSpace(14)
+		doc.setFillColor(241, 245, 249)
+		doc.rect(margin, y - 4.5, width, 8, 'F')
+		doc.setTextColor(15, 23, 42)
+		doc.setFont('helvetica', 'bold')
+		doc.setFontSize(8)
+		;['Play', 'Board', 'Pack', 'Difficulty', 'Declarer', 'Original'].forEach((heading, index) => doc.text(heading, columnX[index], y))
+		y += 9
+	}
+	tableHeading()
+	plan.rows.forEach((row, index) => {
+		if (y + 8 > 276) {
+			newPage()
+			tableHeading()
+		}
+		doc.setFont('helvetica', 'normal')
+		doc.setFontSize(8.5)
+		doc.setTextColor(15, 23, 42)
+		const values = [index + 1, row.boardNumber, row.pack, row.difficulty, row.declarer || '-', row.originalNumber ?? row.boardNumber]
+		values.forEach((value, col) => doc.text(safeText(value), columnX[col], y))
+		doc.setDrawColor(226, 232, 240)
+		doc.line(margin, y + 3, margin + width, y + 3)
+		y += 8
+	})
+}
+
+export async function generateGenerator2Pdf(boards, meta = {}, options = {}) {
 	if (!Array.isArray(boards) || !boards.length) throw new Error('No boards provided')
 	const { jsPDF } = await import('jspdf')
 	const doc = new jsPDF({ unit: 'mm', format: 'a4' })
+	const plan = getTeachingPlan(boards)
+	const showGuide = plan.isOrganised || boards.some((board) => board.difficulty || board.originalNumber != null)
+	const teachingByBoard = new Map(boards.map((board) => [board, { active: showGuide }]))
+	if (showGuide) {
+		plan.packs.forEach((pack, index) => {
+			pack.boards.forEach((board) => teachingByBoard.set(board, { active: true, pack: index === 0 ? 'A' : 'B' }))
+		})
+		drawTeachingGuide(doc, plan, meta)
+	}
 	for (let index = 0; index < boards.length; index += 2) {
-		if (index > 0) doc.addPage()
-		drawBoardPage(doc, boards.slice(index, index + 2), meta)
+		if (index > 0 || showGuide) doc.addPage()
+		drawBoardPage(doc, boards.slice(index, index + 2), meta, teachingByBoard)
 	}
 	const filename = `bbc-generator2-${fileDate()}-teacher.pdf`
-	doc.save(filename)
-	return { filename }
+	if (options.save !== false) doc.save(filename)
+	return { filename, doc }
 }

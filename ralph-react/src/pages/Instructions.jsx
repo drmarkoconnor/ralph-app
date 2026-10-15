@@ -1,354 +1,104 @@
 import { Link } from 'react-router-dom'
 
+function GuideSection({ id, title, children }) {
+	return <section id={id} className="scroll-mt-5 space-y-3 border-t border-slate-200 pt-6"><h2 className="text-xl font-bold text-slate-900">{title}</h2>{children}</section>
+}
+
 export default function Instructions() {
-	const today = new Date()
-	const d = today.toLocaleDateString('en-GB', {
-		day: '2-digit',
-		month: 'long',
-		year: 'numeric',
-	})
 	return (
-		<div className="min-h-screen bg-white flex flex-col items-center px-4 py-6">
-			<div className="w-full max-w-3xl">
-				<div className="flex items-center justify-between mb-4">
-					<h1 className="text-3xl font-bold text-gray-800">
-						Bristol Bridge Club — Instructions (Player & Generator)
-					</h1>
-					<Link to="/" className="text-sm text-sky-600 hover:underline">
-						← Back to app
-					</Link>
-				</div>
-
-				{/* Quick navigation */}
-				<nav className="mb-6 text-sm">
-					<ul className="flex flex-wrap gap-3 text-sky-700">
-						<li>
-							<a href="#player" className="hover:underline">
-								Player
-							</a>
-						</li>
-						<li>
-							<a href="#generator" className="hover:underline">
-								Generator
-							</a>
-						</li>
-					</ul>
-				</nav>
-
-				<section className="mb-6">
-					<h2 className="text-xl font-semibold text-gray-800 mb-2">Overview</h2>
-					<p className="text-sm text-gray-700 leading-6">
-						Bristol Bridge Club's PBN Picker helps you build and manage bridge
-						deals. You can select, drag, and distribute cards into the four
-						seats (North, East, South, West), save complete deals, and export
-						them as PBN files ready for Dealer4 and other PBN consumers.
-					</p>
-				</section>
-
-				<section id="player" className="mb-8">
-					<h2 className="text-2xl font-semibold text-gray-800 mb-2">Player</h2>
-					<p className="text-sm text-gray-700 leading-6 mb-3">
-						Load PBN boards, teach the auction one call at a time, then play the
-						hand on a large-card classroom table. The Player validates bidding,
-						derives the final contract and opening leader, and lets the teacher
-						reveal hands selectively for discussion.
-					</p>
-					<div className="space-y-3">
-						<div>
-							<h3 className="text-lg font-semibold text-gray-800">
-								Loading & navigation
-							</h3>
-							<ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-								<li>
-									Use Load PBN to load a file. The app reads board, dealer,
-									vulnerability, deal and auction.
-								</li>
-								<li>
-									If the auction is legal, the contract and declarer are set
-									automatically. If needed, the teacher can set a manual contract.
-								</li>
-								<li>
-									Opening lead defaults to right-hand opponent of declarer unless
-									the lesson is later adjusted to use another contract.
-								</li>
-							</ul>
-						</div>
-						<div>
-							<h3 className="text-lg font-semibold text-gray-800">
-								Bidding classroom
-							</h3>
-							<ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-								<li>
-									The auction begins with the dealer hand visible, matching normal
-									bridge perspective.
-								</li>
-								<li>
-									Use the N E S W toggles to show or hide any hand while discussing
-									what a call promises.
-								</li>
-								<li>
-									Step through the auction one call at a time, replay it, or show
-									all calls at once.
-								</li>
-								<li>
-									Return and Right Arrow both reveal the next call. Mouse-used hand
-									toggles release focus, preventing Return from hiding a hand.
-								</li>
-								<li>
-									Rewind to a call and continue differently to explore what should
-									happen after an alternative legal bid.
-								</li>
-							</ul>
-						</div>
-						<div>
-							<h3 className="text-lg font-semibold text-gray-800">Play</h3>
-							<ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-								<li>
-									After Start Play, the table switches to large hands on a green
-									background with the current trick in the centre.
-								</li>
-								<li>
-									Declarer is visible first; dummy appears after the opening lead.
-									Play starts paused. Hidden defenders can be advanced one card at a
-									time or switched to automatic play.
-								</li>
-								<li>
-									Follow-suit is enforced. Only legal cards can be selected when a
-									hand is being played manually.
-								</li>
-								<li>
-									Dummy displays trumps on the left, or clubs there in no-trumps,
-									with the remaining suits alternating colour.
-								</li>
-								<li>
-									The active hand receives an amber filled surround. Lower choices
-									returns raised legal cards to the fan without playing one; Raise
-									choices restores the visual cue.
-								</li>
-								<li>
-									Replay hand returns the current deal to its opening lead. Four Felt
-									swatches change and remember the table background.
-								</li>
-								<li>
-									The winning card is highlighted in the central trick display, and
-									the previous trick remains visible in the Last Trick panel.
-								</li>
-							</ul>
-						</div>
-						<div>
-							<h3 className="text-lg font-semibold text-gray-800">
-								Keyboard controls
-							</h3>
-							<ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-								<li>Return steps to the next bidding call when focus is on the table.</li>
-								<li>
-									Right Arrow steps through bidding, or plays one card when a hidden
-									defender is on turn.
-								</li>
-								<li>
-									Left Arrow steps back through bidding or undoes one card in play.
-								</li>
-								<li>
-									Space reveals the whole auction before play, and toggles all
-									hands visible during play.
-								</li>
-								<li>
-									R replays the auction before play, or restarts the hand during
-									play.
-								</li>
-								<li>P toggles the large-screen Presentation Mode.</li>
-								<li>Page Up / Page Down, or [ / ], changes board.</li>
-							</ul>
-						</div>
-						<div>
-							<h3 className="text-lg font-semibold text-gray-800">
-								Current limits
-							</h3>
-							<ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-								<li>
-									Changed auctions are temporary for the lesson; export of edited
-									auctions is planned for a later version.
-								</li>
-								<li>
-									ACOL convention settings are planned, but the current priority is
-									a clear classroom visual workflow.
-								</li>
-							</ul>
-						</div>
+		<main className="min-h-screen bg-slate-50 px-4 py-8 text-sm leading-6 text-slate-700">
+			<div className="mx-auto max-w-4xl space-y-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+				<header className="space-y-3">
+					<div className="flex flex-wrap items-center justify-between gap-3">
+						<h1 className="text-3xl font-black text-slate-950">Ralph Bridge Teaching Guide</h1>
+						<Link to="/" className="font-semibold text-sky-700 hover:underline">Back to Home</Link>
 					</div>
-				</section>
+					<p>Prepare a set for physical tables, print a teacher reference, or discuss a hand together on screen. This guide covers the current Generator, Player and guided lessons.</p>
+					<p className="text-xs text-slate-500">Updated 15 October 2026</p>
+					<nav aria-label="Guide sections" className="flex flex-wrap gap-x-4 gap-y-2 font-semibold text-sky-700">
+						<a href="#prepare" className="hover:underline">Prepare boards</a>
+						<a href="#organise" className="hover:underline">Arrange packs</a>
+						<a href="#print" className="hover:underline">Print and Dealer4</a>
+						<a href="#player" className="hover:underline">Teach with the Player</a>
+						<a href="#lessons" className="hover:underline">Lessons and competitions</a>
+						<a href="#help" className="hover:underline">Common questions</a>
+					</nav>
+				</header>
 
-				<section id="generator" className="mb-6">
-					<h2 className="text-xl font-semibold text-gray-800 mb-2">
-						Generator — Deck and Selection
-					</h2>
-					<ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-						<li>Click a card to select it; click again to deselect.</li>
-						<li>
-							You can select multiple cards and then use the Send buttons to
-							place them into a seat.
-						</li>
-						<li>Alternatively, drag a single card and drop it into a seat.</li>
-						<li>
-							Each seat holds exactly 13 cards. Capacity indicators show current
-							counts.
-						</li>
+				<GuideSection id="prepare" title="1. Prepare a teaching set">
+					<p>Open <Link to="/generator-v2" className="font-semibold text-sky-700 underline">Generator</Link>. Choose a topic, number of boards and starting board number in Teaching Brief. Check the ACOL Defaults for your class, then generate a set. Custom Constraints lets you target point ranges.</p>
+					<p><strong>Hide settings</strong> collapses the left panel; <strong>Show settings</strong> and its arrow reopen it. The browser remembers your choice. With <strong>Show help buttons</strong> enabled, click or tap a question mark for a short explanation. Close it with Got it, Escape or a click outside.</p>
+					<ul className="list-disc space-y-2 pl-5">
+						<li><strong>Manual Board Builder:</strong> place known cards into N, E, S and W by selecting, dragging or typing them. Random Fill completes the unplaced cards without moving your choices. Add Board adds a complete deal to the list; Add Random Board adds a fresh random deal.</li>
+						<li><strong>Keep:</strong> include a board in exports and Play Kept. Untick it to leave it out without deleting it. Regenerate replaces a hand; Remove deletes it from the current set after confirmation.</li>
+						<li><strong>Auction:</strong> Blank leaves it empty, Suggest offers a reference, and Apply fills the auction for you. Review automatic suggestions. An empty auction is valid; you can bid the hand or set a contract in the Player.</li>
+						<li><strong>Teacher Notes:</strong> add the teaching point, likely difficulty or questions to ask. These notes appear on the teacher PDF. Review any board marked Fallback because it may not meet the requested topic exactly.</li>
 					</ul>
-				</section>
+				</GuideSection>
 
-				<section className="mb-6">
-					<h2 className="text-xl font-semibold text-gray-800 mb-2">
-						Generator — Buckets (Seats)
-					</h2>
-					<ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-						<li>
-							Seats are labeled NORTH (N), EAST (E), SOUTH (S), and WEST (W).
-						</li>
-						<li>
-							Cards inside a seat are automatically sorted by suit (Spades,
-							Hearts, Diamonds, Clubs) and rank (A high).
-						</li>
-						<li>
-							Each bucket shows the High Card Points (HCP) total at the bottom.
-						</li>
-						<li>
-							Per-card removal: click a card in a seat to return it to the deck
-							(or drag it out). You can also drag a card directly between seats.
-						</li>
-					</ul>
-				</section>
-
-				<section className="mb-6">
-					<h2 className="text-xl font-semibold text-gray-800 mb-2">
-						Generator — Toolbar
-					</h2>
-					<ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-						<li>
-							Random Complete fills remaining cards randomly into seats up to 13
-							each.
-						</li>
-						<li>
-							Clear Selection deselects currently selected deck cards (the
-							button only appears when you have a selection).
-						</li>
-						<li>
-							Reset Board clears all seats and returns all cards to the deck.
-						</li>
-						<li>
-							Save Hand stores a complete 52-card distribution for export.
-						</li>
-						<li>
-							Download/Copy/Email PBN lets you export saved deals in PBN format.
-						</li>
-						<li>
-							Delete PBN removes all saved boards after a confirmation. This is
-							kept separate from other controls to avoid accidental clicks.
-						</li>
-					</ul>
-				</section>
-
-				<section className="mb-6">
-					<h2 className="text-xl font-semibold text-gray-800 mb-2">
-						Generator — Keyboard Entry Mode
-					</h2>
-					<ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-						<li>Toggle “Keyboard: ON” under the deck to enable typing.</li>
-						<li>
-							Type ranks for the highlighted suit/seat: 2–9, T or 0 for 10, J,
-							Q, K, A.
-						</li>
-						<li>
-							Each keystroke moves the card immediately from the deck to the
-							active suit row.
-						</li>
-						<li>
-							Press Enter to commit the suit and advance: Clubs → Diamonds →
-							Hearts → Spades, then proceed N → E → S → W.
-						</li>
-						<li>Backspace trims the typed buffer; Esc exits keyboard mode.</li>
-					</ul>
-				</section>
-
-				<section className="mb-6">
-					<h2 className="text-xl font-semibold text-gray-800 mb-2">
-						Generator — PBN Export
-					</h2>
-					<ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-						<li>
-							Dealer rotates N, E, S, W by board number. Vulnerability follows
-							the standard 16-board cycle.
-						</li>
-						<li>
-							Deal hands are listed starting from the dealer, clockwise (e.g.,
-							Dealer E → E S W N).
-						</li>
-						<li>
-							Downloaded PBN uses the strict Dealer4 interchange format: CRLF
-							line endings and only Event, Site, Date, Board, Dealer,
-							Vulnerable and Deal tags. Text is sanitized to ASCII, void suits
-							use empty PBN fields, and incomplete or duplicate deals are blocked.
-						</li>
-						<li>
-							Use "Download PBN (saved boards)" to save a .pbn file; Copy PBN
-							places the text on your clipboard; Email opens an email draft.
-						</li>
-						<li>
-							Teaching notes and auctions remain available in the app and teacher
-							documents, but are intentionally omitted from Dealer4 downloads.
-						</li>
-						<li>
-							Preview Template shows a sample Extended PBN using the metadata
-							editor at the top of the app.
-						</li>
-
-						<li>
-							Hints: a checkbox in the top-right toggles hover hints/tooltips on
-							buttons and card actions. When dragging from a seat, a "Drop here
-							to return to deck" helper appears above the deck.
-						</li>
-					</ul>
-				</section>
-
-				<section className="mb-6">
-					<h2 className="text-xl font-semibold text-gray-800 mb-2">
-						General Tips
-					</h2>
-					<ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
-						<li>
-							If buttons are disabled, check that a selection exists (for Send)
-							or that at least one hand is saved (for PBN).
-						</li>
-						<li>
-							For deterministic boards, place all 52 cards manually before
-							saving.
-						</li>
-						<li>
-							Handout PDF includes a Makeable Contracts grid computed via a WASM
-							double-dummy solver.
-						</li>
-						<li>
-							Player supports keyboard stepping with ←/→ for auction and play.
-						</li>
-					</ul>
-				</section>
-
-				<footer className="mt-10 pt-4 border-t text-xs text-gray-600">
-					<div className="mb-2">
-						<a href="/sources" className="text-sky-600 hover:underline">
-							Browse public PBN sources →
-						</a>
+				<GuideSection id="organise" title="2. Arrange boards for three or more tables">
+					<p>Expand <strong>Organise boards</strong>. Give each kept hand an optional <strong>Easy, Moderate, Difficult or Hard</strong> label relative to this class. Click a selected label again to return to Unrated. These are your teaching judgements; they are not calculated from high-card points or double dummy.</p>
+					<p><strong>Pair by difficulty</strong> puts similar levels together, with unrated hands last. Use the up/down arrows for manual adjustments. Both actions change the play and print order while preserving physical board numbers, cards, dealer and vulnerability. <strong>Undo last change</strong> is available until you edit a board elsewhere.</p>
+					<p>With two suitable hands at each level, a newly numbered set has this progression:</p>
+					<div className="overflow-x-auto">
+						<table className="w-full border-collapse text-left">
+							<caption className="sr-only">An eight-board paired progression</caption>
+							<thead><tr className="border-b border-slate-300 bg-slate-50"><th className="p-2">Difficulty</th><th className="p-2">Odd pack</th><th className="p-2">Even pack</th></tr></thead>
+							<tbody>{[['Easy', 1, 2], ['Moderate', 3, 4], ['Difficult', 5, 6], ['Hard', 7, 8]].map(([grade, odd, even]) => <tr key={grade} className="border-b border-slate-100"><th className="p-2 font-semibold">{grade}</th><td className="p-2">Board {odd}</td><td className="p-2">Board {even}</td></tr>)}</tbody>
+						</table>
 					</div>
-					<div>Copyright © Dr Mark O'Connor — {d}</div>
-					<div>
-						Enhancement requests:{' '}
-						<a
-							className="text-sky-600 hover:underline"
-							href="mailto:bridge@markoconnor.ai">
-							bridge@markoconnor.ai
-						</a>
-					</div>
-				</footer>
+					<ul className="list-disc space-y-2 pl-5">
+						<li><strong>Three tables, three copies:</strong> each table receives 1–8 and progresses Easy, Easy, Moderate, Moderate, Difficult, Difficult, Hard, Hard.</li>
+						<li><strong>Four to six tables, the same three copies:</strong> split each copy into odds and evens. Each table starts with the first board in its pack and progresses Easy → Moderate → Difficult → Hard. Swap packs after all four boards.</li>
+						<li><strong>Boards already dealt:</strong> follow the displayed Pack A and Pack B lists. Their numbers may be mixed; odd/even labels appear only when the actual board numbers match.</li>
+					</ul>
+					<p>Missing or uneven grades are flagged. Rearrangement cannot create a matching hand at a missing level. Declarer is shown when established by a completed auction; check the seats as well as the grades to spread the learning opportunities.</p>
+					<h3 className="text-base font-bold text-slate-900">Changing the physical board numbers before dealing</h3>
+					<p><strong>Renumber before dealing</strong> is a separate action. Its preview shows old and new numbers, dealer and vulnerability. Cards remain in their compass seats; the new numbers use the standard board cycle. Where the dealer changes, the old auction and suggestion are cleared. A dealer or vulnerability change requires a review of that board’s auction and Teacher Notes.</p>
+					<p>After applying the preview, use the review link to inspect each affected board and choose <strong>Mark lesson reviewed</strong>. Export and play remain unavailable for affected boards until reviewed. The app also prevents duplicate numbers and new numbers that clash with an excluded board. Use the ordinary move controls for boards already in their numbered plastic units.</p>
+				</GuideSection>
+
+				<GuideSection id="print" title="3. Double dummy, teacher PDFs and Dealer4">
+					<p>The <strong>Double-dummy tricks</strong> grid shows the total tricks, from 0 to 13, theoretically available to each declarer in clubs, diamonds, hearts, spades and no-trumps. It assumes all cards are known and both sides play perfectly. It is a teaching reference, not a prediction of a learner’s result or a difficulty rating.</p>
+					<p>Analysis runs in the background. Use Retry analysis if a calculation fails. PDF export waits for pending calculations; any unavailable result is labelled explicitly.</p>
+					<ul className="list-disc space-y-2 pl-5">
+						<li><strong>Export PDF:</strong> prints the kept boards in the current order. Hand diagrams retain the existing two-board A4 layout. The double-dummy grid has its own information area with partnership HCP totals, and each hand retains its individual HCP. Teacher Notes remain separate.</li>
+						<li><strong>Organised sets:</strong> the PDF begins with the teacher distribution guide on page one. It lists the full play order, both packs, grades, declarer where known and original numbers where relevant. The board pages follow. The guide and full hands are intended for the teacher.</li>
+						<li><strong>Export Dealer4 PBN:</strong> produces the strict dealing file, with the current board order and any explicitly applied numbering. Teacher Notes, auctions, grades, pack instructions and double-dummy tables are kept out of this file.</li>
+						<li><strong>Play / Play Kept:</strong> opens the selected board or kept set directly in the Player, including available Teacher Notes and auctions. Use this route when you want the teaching material as well as the cards.</li>
+					</ul>
+					<p>The Player’s separate <strong>Save PBN</strong> saves the current board with its teaching auction and contract. For the physical dealing machine, use the Generator’s <strong>Export Dealer4 PBN</strong>.</p>
+				</GuideSection>
+
+				<GuideSection id="player" title="4. Use one hand for a group discussion">
+					<p>The Player can be a shared demonstration after the physical tables have played. For example, open one of today’s hands, ask the room to agree an opening lead or plan, play a few cards, then replay to compare another idea.</p>
+					<ol className="list-decimal space-y-2 pl-5">
+						<li>Open a generated board with Play, or load a PBN file in the <Link to="/player" className="font-semibold text-sky-700 underline">Player</Link>.</li>
+						<li>Choose Start bidding to let the class decide South’s calls while the other seats bid automatically. Alternatively, choose Set a contract instead to concentrate on card play.</li>
+						<li>Check the contract, declarer, opening leader and learner role. Confirm the contract, then Start play. Dummy appears after the opening lead.</li>
+						<li>Use Pause computers and Computer card to control the pace. Open Teacher tools to reveal a hand for discussion, change the felt or card design, or lower the raised legal choices.</li>
+						<li>Choose Present table for a clean projected view. Use Replay hand to start again from the opening lead; Restore normal view or Escape returns to the usual controls.</li>
+					</ol>
+					<p>A recorded auction is available as a separate comparison and does not replace South’s practice auction. Computer card play works locally from what a player could know and possible hidden deals; it can differ from the perfect-information double-dummy result.</p>
+					<p>See the <Link to="/player/help" className="font-semibold text-sky-700 underline">Player Guide</Link> for the full controls, keyboard shortcuts and display options.</p>
+				</GuideSection>
+
+				<GuideSection id="lessons" title="5. Guided lessons, competition replays and Coach">
+					<p><Link to="/lessons" className="font-semibold text-sky-700 underline">Bridge Play School</Link> contains original lessons from beginner to expert. Filter by topic and level, start a lesson, and choose an answer at the key decision before revealing the principle. Important visible cards are highlighted on the table. Progress is remembered in this browser; lessons need no account or AI request. Download course PBN provides the deals for separate use.</p>
+					<p><Link to="/competitions" className="font-semibold text-sky-700 underline">Play a famous final</Link> opens free, attributed competition sets. At the end of a hand, compare your North–South score with the published table results. A higher North–South score is better; a made contract alone does not determine the comparison.</p>
+					<p>The optional <strong>AI Coach</strong> offers a requested nudge at an eligible learner decision. It requires authorised Coach access and never runs automatically. The sign-in or contact offer can be dismissed without interrupting ordinary play, lessons or competition comparisons.</p>
+				</GuideSection>
+
+				<GuideSection id="help" title="6. Common questions">
+					<dl className="space-y-4">
+						<div><dt className="font-bold text-slate-900">The board moved, but its number did not change.</dt><dd>That preserves the physical board you may already have dealt. Follow the pack lists, or use Renumber before dealing when preparing a fresh set.</dd></div>
+						<div><dt className="font-bold text-slate-900">Export is disabled after renumbering.</dt><dd>Read the message above the boards. Review each flagged auction and Teacher Notes, then mark the lesson reviewed. Duplicate or invalid board numbers also need correcting.</dd></div>
+						<div><dt className="font-bold text-slate-900">The Dealer4 file has no notes or auction.</dt><dd>This is intentional: it is the compact dealing file. Use the teacher PDF for printed notes or Play Kept for the teaching view.</dd></div>
+						<div><dt className="font-bold text-slate-900">Will refreshing lose my set?</dt><dd>The Generator normally restores recent work saved in this browser, including grades and order. That is not a permanent backup: browser storage can be cleared. Download the PBN and teacher PDF before the session.</dd></div>
+						<div><dt className="font-bold text-slate-900">An auction passed out.</dt><dd>Restart the auction or move to the next board. For a card-play lesson, set a contract instead.</dd></div>
+					</dl>
+				</GuideSection>
 			</div>
-		</div>
+		</main>
 	)
 }

@@ -5,12 +5,13 @@ bridge deals with automated ACOL auction guidance.
 
 Key features:
 
-- Drag & drop deal builder with keyboard entry mode
-- Metadata & notes per board (theme, lead, DD Par, scoring, etc.)
-- Automated ACOL auction advisor (mainline + alternatives)
-- PDF handout export (2 boards per page)
-- Word handout export (.docx, one board per page with hard page breaks)
-- Pages handout export (.rtf, one board per page, optimized for Apple Pages)
+- Teaching-topic Generator with configurable ACOL settings and a manual card builder
+- Collapsible settings, Teacher Notes and background double-dummy trick tables
+- Optional difficulty grades, paired progression, manual board ordering and safe
+  renumbering before dealing
+- Teacher PDF with a page-one distribution guide for organised sets, followed by
+  the established two-board hand diagrams, notes and double-dummy grids
+- Strict Dealer4 PBN export for physical dealing, separate from teaching material
 - Classroom Player V3 with South practice bidding, contract check, card play,
   replay and clean presentation mode
 - Human-style local computer play using sampled hidden deals and DDS, without
@@ -22,7 +23,8 @@ Key features:
   ask–commit–reveal prompts, graphical card emphasis and local progress; it makes
   no AI/API calls
 
-Full non-technical user documentation: see <a href="./HELP.md">HELP.md</a>
+Full non-technical user documentation: see <a href="./HELP.md">HELP.md</a>.
+The rendered guides are `/instructions` and `/player/help`.
 
 Developer quick start:
 
@@ -32,19 +34,21 @@ Developer quick start:
 
 Structure overview:
 
-- `src/DragDropCards.jsx` – Deal builder UI
+- `src/pages/GeneratorV2.jsx` – Current teaching-set generator and manual builder
+- `src/generator-v2/boardOrganisation.js` – Ordering, pack plans and renumber review
+- `src/generator-v2/generator2Pdf.js` – Teacher distribution guide and board PDF
+- `src/pages/Instructions.jsx` – In-app preparation and teaching guide
+- `src/pages/PlayerHelp.jsx` – Detailed in-app Player Guide
 - `src/pages/PlayerV2.jsx` – Current classroom teaching / play interface
 - `src/player-v2/humanComputerPlay.js` – Spoiler-safe sampled computer-play engine
 - `src/pages/Competitions.jsx` – Curated competition replay catalogue
 - `src/pages/Tutorials.jsx` – Offline guided lesson catalogue
 - `src/tutorials/tutorialLibrary.js` – Original deterministic teaching deals and prose
 - `scripts/competition-pbns/` – Allowlisted static competition pack importer
-- `src/lib/acolAdvisor.js` – Deterministic ACOL auction advice engine
-- `src/lib/handoutPdf.js` – PDF generator (jsPDF)
-- `src/lib/handoutDocx.js` – Native DOCX generator with hard PageBreaks
-- `src/lib/handoutRtf.js` – RTF generator for Apple Pages
+- `src/generator-v2/generatorV2Engine.js` – Generator topics and ACOL suggestions
+- `src/pbn/dealer4.js` – Strict Dealer4 serialization
 
 License: Internal teaching aid (add a LICENSE file if distributing externally).
 
-For feature requests or issues, open a ticket or annotate in HELP.md “Future
-Ideas” section.
+For a reproducible issue, include the board number, action, displayed message
+and relevant PBN file.
