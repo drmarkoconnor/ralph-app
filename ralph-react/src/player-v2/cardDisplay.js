@@ -16,8 +16,9 @@ export function buildPartnershipSuitLayout({
 	const cardWidth = presentationMode ? 118 : 102
 	const emptyWidth = presentationMode ? 78 : 66
 	const targetWidth = presentationMode ? 1020 : 820
-	const maximumStep = presentationMode ? 52 : 46
-	const minimumStep = presentationMode ? 31 : 27
+	const maximumStep = presentationMode ? 58 : 48
+	// Leave room for a complete corner index, even when both hands have long suits.
+	const minimumStep = presentationMode ? 54 : 42
 	const counts = Object.fromEntries(
 		SUIT_ORDER.map((suit) => [
 			suit,
@@ -45,7 +46,7 @@ export function buildPartnershipSuitLayout({
 		]),
 	)
 
-	return { order, counts, widths, cardWidth, step }
+	return { order, counts, widths, cardWidth, emptyWidth, step }
 }
 
 export function isRedSuitBoundary(previousSuit, nextSuit) {

@@ -500,6 +500,7 @@ export default function GeneratorV2() {
 	const navigate = useNavigate()
 	const restored = useMemo(() => readGeneratorState(), [])
 	const seenRef = useRef(new Set())
+	const clearVersionRef = useRef(0)
 	const [presetId, setPresetId] = useState(restored.presetId || 'one_nt_mixed')
 	const [count, setCount] = useState(restored.count || DEFAULT_COUNT)
 	const [startBoard, setStartBoard] = useState(restored.startBoard || 1)
@@ -669,6 +670,19 @@ export default function GeneratorV2() {
 		setStatus(`Removed board ${board.number}.`)
 	}
 
+	const removeAllBoards = () => {
+		if (!boards.length) return
+		const confirmed = typeof window === 'undefined' || window.confirm(`Remove all ${boards.length} board${boards.length === 1 ? '' : 's'} from this set? This cannot be undone. Your teaching settings will be kept.`)
+		if (!confirmed) return
+		// In-flight work must not restore a cleared set or overwrite its status.
+		clearVersionRef.current += 1
+		seenRef.current.clear()
+		setBoards([])
+		setWarnings([])
+		setPbnExportIssues([])
+		setStatus('Removed all boards. Generate a new set or add a manual board to start afresh.')
+	}
+
 	const buildPbnForBoards = async (items, options = {}) => {
 		const omitAuctions = options.omitAuctions || options.dealer4Mode === true
 		if (!omitAuctions) {
@@ -717,8 +731,10 @@ export default function GeneratorV2() {
 		if (!items.length) return
 		const issue = getBoardExportIssue(items.map((board) => ({ ...board, keep: true })))
 		if (issue) { setStatus(issue); return }
+		const clearVersion = clearVersionRef.current
 		try {
 			const pbn = await buildPbnForBoards(items, { dealer4Mode: false })
+			if (clearVersion !== clearVersionRef.current) return
 			window.sessionStorage.setItem(
 				GENERATOR_STATE_KEY,
 				JSON.stringify(createGenerator2SessionSnapshot({
@@ -748,6 +764,7 @@ export default function GeneratorV2() {
 			)
 			navigate('/player')
 		} catch (error) {
+			if (clearVersion !== clearVersionRef.current) return
 			console.error('Generator 2 player handoff failed', error)
 			setStatus('Could not open this board in the Player. Check the auction tokens and try again.')
 		}
@@ -756,6 +773,7 @@ export default function GeneratorV2() {
 	const exportPdf = async () => {
 		if (!keptBoards.length || pdfBusy) return
 		if (keptExportIssue) { setStatus(keptExportIssue); return }
+		const clearVersion = clearVersionRef.current
 		setPdfBusy(true)
 		setStatus('Preparing the teacher PDF and double-dummy tables…')
 		try {
@@ -768,9 +786,11 @@ export default function GeneratorV2() {
 				})),
 				meta,
 			)
+			if (clearVersion !== clearVersionRef.current) return
 			const unavailable = analysedBoards.filter((board) => board.doubleDummy?.status !== 'ready').length
 			setStatus(`Downloaded ${analysedBoards.length} boards as a compact teacher PDF.${unavailable ? ` Double-dummy analysis is marked unavailable on ${unavailable} board${unavailable === 1 ? '' : 's'}; retry analysis to include those tables.` : ''}`)
 		} catch (error) {
+			if (clearVersion !== clearVersionRef.current) return
 			console.error('Generator 2 PDF export failed', error)
 			setStatus('PDF export failed. Check the Teacher Notes and try again.')
 		} finally {
@@ -1127,6 +1147,13 @@ export default function GeneratorV2() {
 									onClick={() => playBoards(keptBoards, 'Generator 2 kept boards')}
 									className="rounded-md bg-slate-900 px-4 py-2 text-sm font-black text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40">
 									Play Kept
+								</button>
+								<button
+									type="button"
+									disabled={!boards.length}
+									onClick={removeAllBoards}
+									className="rounded-md border border-rose-200 bg-white px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40">
+									Remove all boards
 								</button>
 							</div>
 						</div>

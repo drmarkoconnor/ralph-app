@@ -14,6 +14,23 @@ body {
 	pointer-events: none;
 }
 
+/* Fans and suit lanes use the same width as their cards at every screen size. */
+.player-v3-visible-hand {
+	--player-card-width: 102px;
+}
+
+.player-v3-present .player-v3-visible-hand {
+	--player-card-width: 118px;
+}
+
+.player-v3-card {
+	width: var(--player-card-width);
+}
+
+.player-v3-suit-strip {
+	zoom: var(--player-suit-scale, 1);
+}
+
 .player-v3-card[data-card-theme='classic'],
 .player-v3-card[data-card-theme='heritage'],
 .player-v3-trick-card[data-card-theme='classic'],
@@ -154,6 +171,68 @@ html.player-display-active:fullscreen::backdrop {
 	display: flex !important;
 }
 
+/* Long fans keep their readable indices; their summaries share the seat-label
+   row above the cards instead of covering a hand at either side of the table. */
+.player-v3-table-info-inline .player-v3-table-info {
+	display: flex;
+	height: 26px;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 6px;
+	border-radius: 8px;
+}
+
+.player-v3-table-info-inline .player-v3-last-trick > div:first-child {
+	flex: none;
+	gap: 4px;
+	margin: 0;
+}
+
+.player-v3-table-info-inline .player-v3-last-trick.player-v3-table-info {
+	width: 272px !important;
+}
+
+.player-v3-table-info-inline .player-v3-last-trick h2 {
+	font-size: 9px;
+}
+
+.player-v3-table-info-inline .player-v3-last-trick > div:first-child > div {
+	padding: 0 3px;
+	font-size: 9px;
+}
+
+.player-v3-table-info-inline .player-v3-last-trick-summary {
+	min-height: 0;
+	gap: 2px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	font-size: 10px;
+}
+
+.player-v3-table-info-inline .player-v3-last-trick-summary > span {
+	flex: none;
+	padding: 1px 2px;
+}
+
+.player-v3-table-info-inline .player-v3-play-status-compact {
+	width: 100%;
+	gap: 4px;
+}
+
+.player-v3-table-info-inline .player-v3-play-status-compact > div > div:first-child {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.player-v3-table-info-inline .player-v3-play-status-compact > div > div:last-child {
+	font-size: 14px;
+	line-height: 18px;
+}
+
 .player-v3-present .player-v3-auction h2 {
 	font-size: 1.15rem;
 }
@@ -177,9 +256,12 @@ html.player-display-active:fullscreen::backdrop {
 /* Keep 720p projection crisp by changing integral component dimensions rather
    than fractionally scaling the whole table. */
 @media (max-height: 820px) {
+	.player-v3-present .player-v3-visible-hand {
+		--player-card-width: 108px;
+	}
+
 	.player-v3-present .player-v3-card {
 		height: 152px !important;
-		width: 108px !important;
 	}
 
 	.player-v3-present .player-v3-card {
@@ -188,25 +270,37 @@ html.player-display-active:fullscreen::backdrop {
 
 	.player-v3-side-hand .player-v3-card {
 		height: 132px !important;
-		width: 94px !important;
+	}
+
+	.player-v3-side-hand {
+		--player-card-width: 94px;
+	}
+
+	.player-v3-present .player-v3-side-hand {
+		--player-card-width: 100px;
 	}
 
 	.player-v3-present .player-v3-side-hand .player-v3-card {
 		height: 140px !important;
-		width: 100px !important;
 		font-size: 34px !important;
 	}
 
 	.player-v3-opposing-hands .player-v3-card {
 		height: 120px !important;
-		width: 92px !important;
 		font-size: 30px !important;
 	}
 
 	.player-v3-present .player-v3-opposing-hands .player-v3-card {
 		height: 132px !important;
-		width: 96px !important;
 		font-size: 34px !important;
+	}
+
+	.player-v3-opposing-hands .player-v3-visible-hand {
+		--player-card-width: 92px;
+	}
+
+	.player-v3-present .player-v3-opposing-hands .player-v3-visible-hand {
+		--player-card-width: 96px;
 	}
 
 	.player-v3-opposing-hands .player-v3-trick-cross {

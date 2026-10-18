@@ -32,6 +32,9 @@ For each board:
 - Write your teaching point or questions in **Teacher Notes**. These print in
   the teacher PDF.
 
+Use **Remove all boards** beside the export buttons to start afresh. After
+confirmation it clears kept and excluded boards, while preserving your teaching settings.
+
 Recent Generator work is normally restored from the same browser, including
 board grades and order. Browser storage is not a permanent backup. Download
 the PBN and teacher PDF before the session.

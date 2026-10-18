@@ -35,7 +35,7 @@ export function CardFaceArtwork({ card, themeKey, presentationMode = false }) {
 		return (
 			<div className="player-v3-card-art player-v3-card-art--jumbo flex h-full w-full flex-col items-center justify-between">
 				<span className="self-start leading-[0.82]">
-					<span className="block">{card.rank}</span>
+					<span className={`block ${card.rank === '10' ? 'text-[0.75em]' : ''}`}>{card.rank}</span>
 					<span className={`${presentationMode ? 'text-[33px]' : 'text-[27px]'} block text-center`}>{symbol}</span>
 				</span>
 				<span className={`${presentationMode ? 'text-[58px]' : 'text-[48px]'} leading-none opacity-90`}>{symbol}</span>
@@ -46,7 +46,7 @@ export function CardFaceArtwork({ card, themeKey, presentationMode = false }) {
 	return (
 		<div className="player-v3-card-art player-v3-card-art--index flex h-full w-full flex-col items-start justify-between">
 			<span className="flex flex-col items-center leading-none">
-				<span>{card.rank}</span>
+				<span className={card.rank === '10' ? 'text-[0.75em]' : ''}>{card.rank}</span>
 				<span className={`${presentationMode ? 'text-[34px]' : 'text-[27px]'} leading-none`}>{symbol}</span>
 			</span>
 			<span className={`${presentationMode ? 'text-[27px]' : 'text-[22px]'} self-end leading-none opacity-90`}>{symbol}</span>

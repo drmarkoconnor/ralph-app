@@ -330,9 +330,12 @@ function CardButton({
 	raisePlayable = true,
 	stackIndex = 0,
 	cardThemeKey = 'broadcast',
-	overlapOffset = null,
+	fanStep = null,
 	tutorialFocus = false,
 }) {
+	const overlapStep = fanStep ?? (
+		presentationMode ? (spreadHand ? 76 : 56) : (spreadHand ? 63 : 52)
+	)
 	return (
 		<button
 			disabled={disabled}
@@ -342,21 +345,15 @@ function CardButton({
 			data-card-suit={card.suit}
 			style={{
 				zIndex: stackIndex + 1,
-				...(stackIndex > 0 && Number.isFinite(overlapOffset)
-					? { marginLeft: `${overlapOffset}px` }
+				...(stackIndex > 0 && (overlap || Number.isFinite(fanStep))
+					? { marginLeft: `calc(${overlapStep}px - var(--player-card-width))` }
 					: {}),
 			}}
 			className={`player-v3-card relative flex shrink-0 flex-col items-start justify-between overflow-hidden rounded-lg border-2 bg-white font-black shadow-[0_8px_14px_rgba(0,0,0,0.36)] ring-1 ring-slate-100 transition-[transform,box-shadow,background-color] duration-150 ${
 				presentationMode
-					? 'h-[166px] w-[118px] px-3 py-3 text-[40px]'
-					: 'h-[144px] w-[102px] px-2.5 py-2.5 text-[32px]'
+					? 'h-[166px] px-2 py-3 text-[40px]'
+					: 'h-[144px] px-1.5 py-2.5 text-[32px]'
 			} ${cardThemeColourClasses(cardThemeKey, card.suit)} ${
-				overlap
-					? presentationMode
-						? `${spreadHand ? '-ml-[42px]' : '-ml-[62px]'} first:ml-0`
-						: `${spreadHand ? '-ml-[39px]' : '-ml-[50px]'} first:ml-0`
-					: ''
-			} ${
 				stack
 					? presentationMode
 						? `${spreadHand ? '-mt-[46px]' : '-mt-[82px]'} first:mt-0`
@@ -685,7 +682,9 @@ function HandPanel({
 									<div
 										aria-label={`${suitCards.length} ${suit}`}
 										className="player-v3-suit-lane relative flex shrink-0 items-center"
-										style={{ width: `${suitLayout.widths[suit]}px` }}>
+										style={{ width: suitLayout.counts[suit]
+											? `calc(var(--player-card-width) + ${(suitLayout.counts[suit] - 1) * suitLayout.step}px)`
+											: `${suitLayout.emptyWidth}px` }}>
 										{suitCards.length ? (
 											suitCards.map((card, cardIndex) => {
 												const legal = !!onPlay && isTurn && legalCardIds.has(card.id)
@@ -703,7 +702,7 @@ function HandPanel({
 														stackIndex={cardIndex}
 												cardThemeKey={cardThemeKey}
 												tutorialFocus={tutorialFocusKeys?.has(computerCardKey(card))}
-												overlapOffset={suitLayout.step - suitLayout.cardWidth}
+												fanStep={suitLayout.step}
 													/>
 												)
 											})
@@ -2252,6 +2251,36 @@ function TableSurface({
 	computerThinking = false,
 	cardThemeKey = 'broadcast',
 }) {
+	const stageRef = useRef(null)
+	const topHandRef = useRef(null)
+	const [tableInfoInline, setTableInfoInline] = useState(false)
+
+	useEffect(() => {
+		const stage = stageRef.current
+		const topHand = topHandRef.current
+		if (!stage || !topHand) return
+		const panels = [...stage.querySelectorAll('.player-v3-table-info')]
+		const suitStrips = [...stage.querySelectorAll('.player-v3-suit-strip')]
+		const measure = () => {
+			const stageBounds = stage.getBoundingClientRect()
+			const topBounds = topHand.getBoundingClientRect()
+			const centre = (topBounds.left + topBounds.right) / 2
+			const availableWidth = Math.max(1, 2 * Math.min(centre - stageBounds.left, stageBounds.right - centre) - 8)
+			const stripWidth = Math.max(0, ...suitStrips.map((strip) => strip.scrollWidth))
+			// Only exceptionally long combined suit lanes need to scale to the screen.
+			stage.style.setProperty('--player-suit-scale', String(stripWidth ? Math.min(1, availableWidth / stripWidth) : 1))
+			const handBounds = topHand.getBoundingClientRect()
+			const [left, right] = panels.map((panel) => panel.getBoundingClientRect())
+			setTableInfoInline(!!left && !!right && (
+				handBounds.left < left.right + 12 || handBounds.right > right.left - 12
+			))
+		}
+		const observer = new ResizeObserver(measure)
+		for (const element of [stage, topHand, ...panels, ...suitStrips]) observer.observe(element)
+		measure()
+		return () => observer.disconnect()
+	}, [state.phase, state.visibleSeats, derived.declarer, presentationMode])
+
 	if (state.phase !== 'play') {
 		return (
 			<AuctionWorkspace
@@ -2345,6 +2374,7 @@ function TableSurface({
 					: 'h-[calc(100dvh-8.125rem)] max-w-[1420px] px-5 py-2'
 			}`}>
 			<div
+				ref={stageRef}
 				style={{ gridTemplateColumns: stageColumns }}
 				className={`player-v3-stage ${opposingHandsVisible ? 'player-v3-opposing-hands' : ''} relative grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] items-center gap-x-3`}>
 				{computerThinking && presentationMode && (
@@ -2355,7 +2385,7 @@ function TableSurface({
 						Computer thinking…
 					</div>
 				)}
-				<div className="col-start-2 row-start-1 z-20 self-start justify-self-center">
+				<div ref={topHandRef} className="col-start-2 row-start-1 z-20 self-start justify-self-center">
 					<HandPanel {...common(visualSeats.top, 'N')} />
 				</div>
 				{tutorialLesson ? (
@@ -2406,24 +2436,24 @@ function TableSurface({
 					/>
 				</div>
 				{state.phase === 'play' && (
-					<div className="absolute left-0 top-0 z-10">
+					<div className={`absolute left-0 top-0 z-30 ${tableInfoInline ? 'player-v3-table-info-inline' : ''}`}>
 						<LastTrickPanel
 							trick={lastTrick}
 							presentationMode={presentationMode}
 							rotated={rotated}
-							compact={leftSeatVisible}
+							compact={leftSeatVisible || tableInfoInline}
 							cardThemeKey={cardThemeKey}
 						/>
 					</div>
 				)}
 				{state.phase === 'play' && (
-					<div className="absolute right-0 top-0 z-10">
+					<div className={`absolute right-0 top-0 z-30 ${tableInfoInline ? 'player-v3-table-info-inline' : ''}`}>
 						<PlayStatusPanel
 							state={state}
 							derived={derived}
 							settledTrickCount={completedCount}
 							presentationMode={presentationMode}
-							compact={rightSeatVisible}
+							compact={rightSeatVisible || tableInfoInline}
 						/>
 					</div>
 				)}

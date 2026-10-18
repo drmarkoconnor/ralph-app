@@ -31,6 +31,7 @@ export default function Instructions() {
 					<ul className="list-disc space-y-2 pl-5">
 						<li><strong>Manual Board Builder:</strong> place known cards into N, E, S and W by selecting, dragging or typing them. Random Fill completes the unplaced cards without moving your choices. Add Board adds a complete deal to the list; Add Random Board adds a fresh random deal.</li>
 						<li><strong>Keep:</strong> include a board in exports and Play Kept. Untick it to leave it out without deleting it. Regenerate replaces a hand; Remove deletes it from the current set after confirmation.</li>
+						<li><strong>Remove all boards:</strong> clear the whole set, including excluded boards, after confirmation. Your teaching settings are kept so you can start afresh.</li>
 						<li><strong>Auction:</strong> Blank leaves it empty, Suggest offers a reference, and Apply fills the auction for you. Review automatic suggestions. An empty auction is valid; you can bid the hand or set a contract in the Player.</li>
 						<li><strong>Teacher Notes:</strong> add the teaching point, likely difficulty or questions to ask. These notes appear on the teacher PDF. Review any board marked Fallback because it may not meet the requested topic exactly.</li>
 					</ul>
