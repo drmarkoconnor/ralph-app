@@ -1,6 +1,6 @@
 # Ralph Bridge Teaching App — User Guide
 
-Updated 15 October 2026. This guide describes the current screens reached from
+Updated 29 November 2026. This guide describes the current screens reached from
 Home. The in-app **Instructions** page covers preparation and printing;
 **Guide** in the Player opens the detailed Player Guide.
 
@@ -38,6 +38,41 @@ confirmation it clears kept and excluded boards, while preserving your teaching 
 Recent Generator work is normally restored from the same browser, including
 board grades and order. Browser storage is not a permanent backup. Download
 the PBN and teacher PDF before the session.
+
+## Reopen and adjust saved boards
+
+Use **Open PBN** in **Open or save a set** at the top of the Generator to reopen
+an earlier dealing file. Use **Open teaching set** for a `.ralph.json` file saved
+with this app. If boards are already on screen, opening a file asks before
+replacing them. Cancel and **Save teaching set** first to keep the current work.
+An invalid file leaves the current set unchanged.
+
+1. Find the board and select **Edit cards**.
+2. Click one card, then a card in a different hand. They swap immediately and
+   all four hands still have 13 cards. Repeat for any further adjustments.
+3. **Undo swap** reverses the latest swap. **Cancel** discards all changes in
+   the editor. **Save changes** replaces only that board's cards.
+4. Check the edited board's auction and **Teacher Notes**, then select
+   **Mark lesson reviewed**. Points and double-dummy results refresh for the
+   new deal. Export and play wait until this review is done.
+
+Other boards, board numbers, dealer, vulnerability and set order are preserved.
+For an imported auction starting at a different seat from the dealer, correct
+or clear the auction before marking it reviewed.
+
+**Save teaching set** downloads all boards, including those with Keep unticked,
+plus Teacher Notes, auctions, difficulty grades, order and teaching settings.
+Open it again with **Open teaching set**. It has no seven-day browser-autosave
+expiry. Download a fresh teaching set after making changes.
+
+**Export Dealer4 PBN** downloads the kept boards for the dealing machine. After
+opening a file, its download name includes `-revised`; the app does not overwrite
+the original file. **Export PDF** prints the kept boards for teaching. Older PBN
+files cannot restore notes or grades that were never saved in them. Extra PBN
+annotations and recorded play are retained as source references in teaching
+files; they are not replayed or included in Dealer4 exports.
+
+[Download Ralph's illustrated editing guide (PDF)](public/guides/ralph-editing-saved-boards.pdf).
 
 ## Arrange boards and packs
 

@@ -43,6 +43,21 @@ function freezeDeep(value) {
 	return value
 }
 
+test('renumbering an imported board clears stale contract and auction start when the dealer changes', () => {
+	const original = { ...makeBoards(['easy'])[0], importedContract: '3NT', importedDeclarer: 'N', auctionStart: 'N', sourceMeta: { event: 'Saved class' }, dealPrefix: 'E' }
+	const [updated] = renumberKeptBoards([original], 2)
+	assert.equal(updated.dealer, 'E')
+	assert.equal(updated.auctionStart, 'E')
+	assert.equal(updated.auctionText, '')
+	assert.equal(updated.importedContract, undefined)
+	assert.equal(updated.importedDeclarer, undefined)
+	assert.equal(updated.hands, original.hands)
+	assert.equal(updated.sourceMeta, original.sourceMeta)
+	assert.equal(updated.dealPrefix, 'E')
+	assert.equal(original.importedContract, '3NT')
+	assert.equal(updated.needsTeachingReview, true)
+})
+
 test('paired progression gives each pack one of each grade without moving cards or changing physical board metadata', () => {
 	const boards = freezeDeep(makeBoards())
 	const organised = pairBoardsByDifficulty(boards)

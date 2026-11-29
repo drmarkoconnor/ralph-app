@@ -1,8 +1,12 @@
-import { Fragment, cloneElement, isValidElement, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, cloneElement, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BoardZ } from '../schemas/board'
 import { exportBoardPBN } from '../pbn/export'
 import ManualBoardBuilder from '../generator-v2/ManualBoardBuilder'
+import BoardCardEditor from '../generator-v2/BoardCardEditor'
+import { applyBoardCardEdit } from '../generator-v2/boardEditing'
+import { importPbnSet, parseTeachingSet, serializeTeachingSet, revisedPbnFilename, MAX_SET_FILE_BYTES } from '../generator-v2/teachingSetFiles'
+import { serializeDealer4Board } from '../pbn/dealer4'
 import HintBubble from '../generator-v2/HintBubble'
 import BoardOrganiser from '../generator-v2/BoardOrganiser'
 import { difficultyLabel, getBoardExportIssue, getTeachingPlan } from '../generator-v2/boardOrganisation'
@@ -201,7 +205,7 @@ function BoardDiagram({ board }) {
 	)
 }
 
-function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, analysis, onRetryAnalysis, pack, showHints = true }) {
+function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, onEdit, onSaveCards, onCancelEdit, editing, locked, analysis, onRetryAnalysis, pack, showHints = true }) {
 	const callCount = normalizeAuctionText(board.auctionText).length
 	const suggestedAuction = String(board.suggestedAuctionText || '').trim()
 	return (
@@ -228,7 +232,7 @@ function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, anal
 						{board.originalNumber != null && board.originalNumber !== board.number ? ` - Originally board ${board.originalNumber}` : ''}
 					</p>
 				</div>
-				<div className="flex flex-wrap items-center gap-2">
+				<fieldset disabled={locked} className="flex flex-wrap items-center gap-2 disabled:opacity-50">
 					<label className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800">
 						<input
 							type="checkbox"
@@ -237,10 +241,13 @@ function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, anal
 						/>
 						Keep
 					</label>
+					<button type="button" onClick={onEdit} className="rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-sm font-bold text-sky-800 hover:bg-sky-100">Edit cards</button>
 					<button
 						type="button"
 						onClick={onRegenerate}
-						className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-800 hover:bg-slate-50">
+						disabled={board.topicId === 'imported_pbn'}
+						title={board.topicId === 'imported_pbn' ? 'Use Edit cards to adjust an imported board.' : undefined}
+						className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-40">
 						Regenerate
 					</button>
 					<button
@@ -255,24 +262,25 @@ function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, anal
 						className="rounded-md border border-rose-200 bg-white px-3 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50">
 						Remove
 					</button>
-				</div>
+				</fieldset>
 			</header>
-			{board.needsTeachingReview && (
+			{board.needsTeachingReview && !editing && (
 				<div className="mx-4 mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-					<p className="font-bold">Review this lesson after renumbering</p>
+					<p className="font-bold">Review this lesson after changes</p>
 					<p className="mt-1">{board.teachingReviewReason} Check the auction and Teacher Notes below before exporting.</p>
-					<button type="button" onClick={() => onUpdate({ needsTeachingReview: false })} className="mt-2 rounded-md border border-amber-400 bg-white px-3 py-2 font-bold hover:bg-amber-100">
+					<button type="button" disabled={locked || (!!board.auctionText.trim() && !!board.auctionStart && board.auctionStart !== board.dealer)} onClick={() => onUpdate({ needsTeachingReview: false })} className="mt-2 rounded-md border border-amber-400 bg-white px-3 py-2 font-bold hover:bg-amber-100 disabled:opacity-40">
 						Mark lesson reviewed
 					</button>
 				</div>
 			)}
-			<div className="grid min-w-0 gap-4 p-4 @[70rem]:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.85fr)]">
+			{editing ? <BoardCardEditor board={board} onSave={onSaveCards} onCancel={onCancelEdit} /> : <fieldset disabled={locked} className="grid min-w-0 gap-4 p-4 @[70rem]:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.85fr)]">
 				<BoardDiagram board={board} />
 				<div className="min-w-0 space-y-4">
 					<DoubleDummyGrid analysis={analysis} onRetry={onRetryAnalysis} showHints={showHints} />
 					<label className="block">
 						<span className="mb-1 block text-xs font-black uppercase tracking-wide text-slate-500">
 							Auction For Export
+							<span className="ml-2 normal-case font-medium">Starts with {board.dealer}</span>
 						</span>
 						<textarea
 							value={board.auctionText}
@@ -325,7 +333,7 @@ function BoardReviewCard({ board, onUpdate, onRegenerate, onPlay, onRemove, anal
 						/>
 					</div>
 				</div>
-			</div>
+			</fieldset>}
 		</article>
 	)
 }
@@ -501,6 +509,12 @@ export default function GeneratorV2() {
 	const restored = useMemo(() => readGeneratorState(), [])
 	const seenRef = useRef(new Set())
 	const clearVersionRef = useRef(0)
+	const pbnInputRef = useRef(null)
+	const teachingInputRef = useRef(null)
+	const [sourceFilename, setSourceFilename] = useState(restored.sourceFilename || '')
+	const [fileBusy, setFileBusy] = useState(false)
+	const [fileError, setFileError] = useState('')
+	const [editingBoardId, setEditingBoardId] = useState(null)
 	const [presetId, setPresetId] = useState(restored.presetId || 'one_nt_mixed')
 	const [count, setCount] = useState(restored.count || DEFAULT_COUNT)
 	const [startBoard, setStartBoard] = useState(restored.startBoard || 1)
@@ -538,6 +552,20 @@ export default function GeneratorV2() {
 	})
 	const [pdfBusy, setPdfBusy] = useState(false)
 	const { analysisById, retry: retryAnalysis, prepareForExport } = useGeneratorDoubleDummy(boards)
+	const setLocked = fileBusy || editingBoardId !== null
+
+	useLayoutEffect(() => {
+		// A pending Player handoff must never restore an older set or settings
+		// after the teacher makes another change while export is being prepared.
+		clearVersionRef.current += 1
+	}, [boards, presetId, count, startBoard, dealerMode, dealerSeat, auctionMode, meta, acolSettings, constraints, showHints, sourceFilename])
+
+	useEffect(() => {
+		if (!editingBoardId) return
+		const warnBeforeLeaving = (event) => { event.preventDefault(); event.returnValue = '' }
+		window.addEventListener('beforeunload', warnBeforeLeaving)
+		return () => window.removeEventListener('beforeunload', warnBeforeLeaving)
+	}, [editingBoardId])
 
 	useEffect(() => {
 		try {
@@ -566,6 +594,7 @@ export default function GeneratorV2() {
 					warnings,
 					status,
 					showHints,
+					sourceFilename,
 				}),
 				savedAt: Date.now(),
 			}
@@ -575,7 +604,7 @@ export default function GeneratorV2() {
 		} catch {
 			// Ignore private-browsing or quota failures; export still works.
 		}
-	}, [presetId, count, startBoard, dealerMode, dealerSeat, auctionMode, dealer4Mode, meta, acolSettings, constraints, boards, warnings, status, showHints])
+	}, [presetId, count, startBoard, dealerMode, dealerSeat, auctionMode, dealer4Mode, meta, acolSettings, constraints, boards, warnings, status, showHints, sourceFilename])
 
 	const selectedTopic = useMemo(() => topicFromId(presetId), [presetId])
 	const keptBoards = boards.filter((board) => board.keep)
@@ -587,6 +616,9 @@ export default function GeneratorV2() {
 	}, [boards, startBoard])
 
 	const generateSet = () => {
+		if (setLocked) return
+		clearVersionRef.current += 1
+		setSourceFilename('')
 		const result = generateGenerator2Boards({
 			presetId,
 			count,
@@ -605,13 +637,25 @@ export default function GeneratorV2() {
 	}
 
 	const updateBoard = (id, patch) => {
+		if (setLocked) return
 		if (pbnExportIssues.length) setPbnExportIssues([])
 		setBoards((items) =>
-			items.map((board) => (board.id === id ? { ...board, ...patch } : board)),
+			items.map((board) => {
+				if (board.id !== id) return board
+				const updated = { ...board, ...patch }
+				if (patch.auctionText !== undefined && patch.auctionText !== board.auctionText) {
+					updated.auction = normalizeAuctionText(patch.auctionText)
+					updated.auctionStart = board.dealer
+					delete updated.importedContract
+					delete updated.importedDeclarer
+				}
+				return updated
+			}),
 		)
 	}
 
 	const regenerateBoard = (board) => {
+		if (setLocked || board.topicId === 'imported_pbn') return
 		const result = generateGenerator2Boards({
 			presetId: board.topicId,
 			count: 1,
@@ -655,6 +699,7 @@ export default function GeneratorV2() {
 	}
 
 	const addManualBoard = (board) => {
+		if (setLocked) return
 		setBoards((items) => [...items, board])
 		setWarnings([])
 		setPbnExportIssues([])
@@ -662,6 +707,7 @@ export default function GeneratorV2() {
 	}
 
 	const removeBoard = (board) => {
+		if (setLocked) return
 		const confirmed = typeof window === 'undefined' || window.confirm(`Remove board ${board.number} from this set?`)
 		if (!confirmed) return
 		setBoards((items) => items.filter((item) => item.id !== board.id))
@@ -671,16 +717,81 @@ export default function GeneratorV2() {
 	}
 
 	const removeAllBoards = () => {
-		if (!boards.length) return
+		if (!boards.length || setLocked) return
 		const confirmed = typeof window === 'undefined' || window.confirm(`Remove all ${boards.length} board${boards.length === 1 ? '' : 's'} from this set? This cannot be undone. Your teaching settings will be kept.`)
 		if (!confirmed) return
 		// In-flight work must not restore a cleared set or overwrite its status.
 		clearVersionRef.current += 1
 		seenRef.current.clear()
+		setSourceFilename('')
 		setBoards([])
 		setWarnings([])
 		setPbnExportIssues([])
 		setStatus('Removed all boards. Generate a new set or add a manual board to start afresh.')
+	}
+
+	const saveCardChanges = (board, hands) => {
+		const edited = applyBoardCardEdit(board, hands)
+		clearVersionRef.current += 1
+		setBoards((items) => items.map((item) => item.id === board.id ? edited : item))
+		setPbnExportIssues([])
+		setEditingBoardId(null)
+		setStatus(`Saved card changes to board ${board.number}. Check its auction and Teacher Notes, then mark the lesson reviewed.`)
+	}
+
+	const openSetFile = async (event, kind) => {
+		const file = event.target.files?.[0]
+		event.target.value = ''
+		if (!file || setLocked) return
+		clearVersionRef.current += 1
+		setFileError('')
+		setFileBusy(true)
+		try {
+			if (file.size > MAX_SET_FILE_BYTES) throw new Error('Please choose a file smaller than 10 MB.')
+			const text = await file.text()
+			const loaded = kind === 'pbn' ? importPbnSet(text, { filename: file.name }) : parseTeachingSet(text)
+			if (boards.length && !window.confirm(`Open ${file.name} and replace the current ${boards.length} boards? Cancel and use Save teaching set first if you want to keep this work.`)) return
+			clearVersionRef.current += 1
+			seenRef.current.clear()
+			setBoards(loaded.boards)
+			setWarnings(loaded.warnings || [])
+			setPbnExportIssues([])
+			setSourceFilename(kind === 'pbn' ? file.name : (loaded.sourceFilename || file.name))
+			setMeta(kind === 'pbn' ? { ...meta, ...loaded.meta } : { ...DEFAULT_META, date: todayPbnDate(), ...loaded.meta })
+			if (kind === 'teaching') {
+				setPresetId(loaded.presetId || 'one_nt_mixed')
+				setCount(loaded.count ?? DEFAULT_COUNT)
+				setStartBoard(loaded.startBoard ?? 1)
+				setDealerMode(loaded.dealerMode || 'cycle')
+				setDealerSeat(loaded.dealerSeat || 'N')
+				setAuctionMode(loaded.auctionMode || 'suggest')
+				setAcolSettings(normalizeAcolSettings(loaded.acolSettings || DEFAULT_ACOL_SETTINGS))
+				if (loaded.constraints) setConstraints(loaded.constraints)
+				setShowHints(loaded.showHints ?? true)
+			}
+			setStatus(`Opened ${file.name}: ${loaded.boards.length} boards. Choose Edit cards on the board you want to adjust.`)
+			window.requestAnimationFrame(() => document.getElementById('generator-set')?.scrollIntoView({ block: 'start' }))
+		} catch (error) {
+			setFileError(`Could not open this file. ${error.message} Your current boards have been kept.`)
+		} finally {
+			setFileBusy(false)
+		}
+	}
+
+	const saveTeachingSet = () => {
+		if (setLocked || !boards.length) return
+		try {
+			const text = serializeTeachingSet(createGenerator2SessionSnapshot({
+				presetId, count, startBoard, dealerMode, dealerSeat, auctionMode, dealer4Mode,
+				meta, acolSettings, constraints, boards, warnings, status, showHints, sourceFilename,
+			}))
+			const base = revisedPbnFilename(sourceFilename, todayFileDate()).replace(/\.pbn$/i, '')
+			downloadText(text, `${base}.ralph.json`, 'application/json')
+			setStatus(`Saved teaching set: all ${boards.length} boards, including excluded boards, with notes, grades and settings.`)
+			setFileError('')
+		} catch (error) {
+			setFileError(`Could not save the teaching set. ${error.message}`)
+		}
 	}
 
 	const buildPbnForBoards = async (items, options = {}) => {
@@ -701,19 +812,24 @@ export default function GeneratorV2() {
 				},
 				meta,
 			)
-			const parsed = BoardZ.parse(shape)
+			if (options.dealer4Mode === true) {
+				pbnParts.push(serializeDealer4Board(shape))
+				continue
+			}
+			const parsed = board.sourceMeta
+				? { ...BoardZ.omit({ event: true, site: true, date: true }).parse(shape), event: shape.event, site: shape.site, date: shape.date }
+				: BoardZ.parse(shape)
 			pbnParts.push(await exportBoardPBN(parsed, { dealer4Mode: options.dealer4Mode === true }))
 		}
 		return pbnParts.join('')
 	}
 
 	const exportPbn = async (options = {}) => {
-		if (!keptBoards.length) return
+		if (!keptBoards.length || setLocked) return
 		if (keptExportIssue) { setStatus(keptExportIssue); return }
 		try {
 			const pbn = await buildPbnForBoards(keptBoards, { ...options, dealer4Mode: true })
-			const filenameSuffix = options.omitAuctions ? '-no-auctions' : ''
-			downloadText(pbn, `bbc-generator2-${todayFileDate()}${filenameSuffix}.pbn`)
+			downloadText(pbn, sourceFilename ? revisedPbnFilename(sourceFilename, todayFileDate()) : `bbc-generator2-${todayFileDate()}.pbn`)
 			setPbnExportIssues([])
 			setStatus(`Downloaded ${keptBoards.length} boards as strict Dealer4 PBN.`)
 		} catch (error) {
@@ -728,7 +844,7 @@ export default function GeneratorV2() {
 	}
 
 	const playBoards = async (items, label = 'Generator 2') => {
-		if (!items.length) return
+		if (!items.length || setLocked) return
 		const issue = getBoardExportIssue(items.map((board) => ({ ...board, keep: true })))
 		if (issue) { setStatus(issue); return }
 		const clearVersion = clearVersionRef.current
@@ -752,6 +868,7 @@ export default function GeneratorV2() {
 					warnings,
 					status,
 					showHints,
+					sourceFilename,
 				})),
 			)
 			window.sessionStorage.setItem(
@@ -771,7 +888,7 @@ export default function GeneratorV2() {
 	}
 
 	const exportPdf = async () => {
-		if (!keptBoards.length || pdfBusy) return
+		if (!keptBoards.length || pdfBusy || setLocked) return
 		if (keptExportIssue) { setStatus(keptExportIssue); return }
 		const clearVersion = clearVersionRef.current
 		setPdfBusy(true)
@@ -808,7 +925,9 @@ export default function GeneratorV2() {
 							Teaching sets for physical boards, PBN export and teacher PDFs.
 						</p>
 					</div>
-					<nav className="flex flex-wrap items-center gap-2 text-sm font-bold">
+					<nav className="flex flex-wrap items-center gap-2 text-sm font-bold" onClickCapture={(event) => {
+						if (editingBoardId && event.target.closest('a') && !window.confirm('Leave without saving the card changes?')) event.preventDefault()
+					}}>
 						<button type="button" aria-expanded={settingsOpen} aria-controls="generator-settings" onClick={() => setSettingsOpen((open) => !open)} className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-sky-600">
 							<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 ${settingsOpen ? '' : 'rotate-180'}`}><path d="m12 5-5 5 5 5" /></svg>
 							{settingsOpen ? 'Hide settings' : 'Show settings'}
@@ -825,6 +944,26 @@ export default function GeneratorV2() {
 			</header>
 
 			<main className={`mx-auto grid gap-5 px-3 py-5 sm:px-5 ${settingsOpen ? 'max-w-[1500px] xl:grid-cols-[370px_minmax(0,1fr)]' : 'max-w-[1360px] grid-cols-[minmax(0,1fr)]'}`}>
+				<section aria-label="Saved teaching sets" className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm xl:col-span-full">
+					<div className="flex flex-wrap items-center justify-between gap-3">
+						<div>
+							<h2 className="text-base font-black text-slate-950">Open or save a set</h2>
+							<p className="mt-1 text-sm text-slate-600">Open an earlier file, edit individual boards, then save a revised copy.</p>
+						</div>
+						<fieldset disabled={setLocked} className="flex flex-wrap gap-2 disabled:opacity-50">
+							<button type="button" onClick={() => pbnInputRef.current?.click()} className="rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-sm font-bold text-sky-800 hover:bg-sky-100">Open PBN</button>
+							<button type="button" onClick={() => teachingInputRef.current?.click()} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 hover:bg-slate-50">Open teaching set</button>
+							<button type="button" disabled={!boards.length} onClick={saveTeachingSet} className="rounded-md bg-sky-700 px-3 py-2 text-sm font-bold text-white hover:bg-sky-800 disabled:opacity-40">Save teaching set</button>
+						</fieldset>
+					</div>
+					<input ref={pbnInputRef} type="file" accept=".pbn,text/plain" aria-label="Open PBN file" onChange={(event) => openSetFile(event, 'pbn')} className="hidden" />
+					<input ref={teachingInputRef} type="file" accept=".ralph.json,.json,application/json" aria-label="Open teaching set file" onChange={(event) => openSetFile(event, 'teaching')} className="hidden" />
+					<p className="mt-2 text-xs text-slate-500">Teaching sets keep all boards, Teacher Notes, auctions, grades and settings. Dealer4 PBN contains the dealing information only.</p>
+					{sourceFilename && <p className="mt-1 break-all text-xs font-semibold text-slate-600">Opened from: {sourceFilename}</p>}
+					{fileBusy && <p className="mt-2 text-sm font-semibold text-sky-800">Reading file…</p>}
+					{editingBoardId && <p className="mt-2 text-sm font-semibold text-emerald-800">Save or cancel the card changes before opening, exporting or changing the set.</p>}
+					{fileError && <p role="alert" className="mt-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-900">{fileError}</p>}
+				</section>
 				<aside id="generator-settings" hidden={!settingsOpen} className="min-w-0 space-y-4 xl:sticky xl:top-4 xl:self-start">
 					<section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
 						<div className="mb-4 flex items-start justify-between gap-3">
@@ -925,7 +1064,8 @@ export default function GeneratorV2() {
 								<button
 									type="button"
 									onClick={generateSet}
-									className="flex-1 rounded-lg bg-sky-700 px-4 py-3 text-sm font-black text-white shadow-sm hover:bg-sky-800">
+									disabled={setLocked}
+									className="flex-1 rounded-lg bg-sky-700 px-4 py-3 text-sm font-black text-white shadow-sm hover:bg-sky-800 disabled:opacity-40">
 									Generate Set
 								</button>
 								<HintBubble enabled={showHints}>
@@ -1108,14 +1248,16 @@ export default function GeneratorV2() {
 				</aside>
 
 				<section className="min-w-0 space-y-4">
+					<fieldset disabled={setLocked} className="min-w-0 disabled:opacity-50">
 					<ManualBoardBuilder
 						nextBoardNumber={nextBoardNumber}
 						onAddBoard={addManualBoard}
 						onStatus={setStatus}
 						showHints={showHints}
 					/>
+					</fieldset>
 
-					<div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+					<div id="generator-set" className="scroll-mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
 						<div className="flex flex-wrap items-center justify-between gap-3">
 							<div>
 								<div className="flex items-center gap-2">
@@ -1126,7 +1268,7 @@ export default function GeneratorV2() {
 								</div>
 									<p role="status" className="mt-1 text-sm font-semibold text-slate-500">{status}</p>
 							</div>
-							<div className="flex flex-wrap items-center gap-2">
+							<fieldset disabled={setLocked} className="flex flex-wrap items-center gap-2 disabled:opacity-50">
 								<button
 									type="button"
 									disabled={!keptBoards.length || !!keptExportIssue}
@@ -1155,7 +1297,7 @@ export default function GeneratorV2() {
 									className="rounded-md border border-rose-200 bg-white px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40">
 									Remove all boards
 								</button>
-							</div>
+							</fieldset>
 						</div>
 						{keptExportIssue && <p role="alert" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-950">{keptExportIssue}</p>}
 						{warnings.length > 0 && (
@@ -1190,13 +1332,18 @@ export default function GeneratorV2() {
 						)}
 					</div>
 
-					{boards.length > 0 && <BoardOrganiser boards={boards} showHints={showHints} onChange={(items, message) => { setBoards(items); setPbnExportIssues([]); setStatus(message) }} />}
+					{boards.length > 0 && <fieldset disabled={setLocked} className="min-w-0 disabled:opacity-50"><BoardOrganiser boards={boards} showHints={showHints} onChange={(items, message) => { setBoards(items); setPbnExportIssues([]); setStatus(message) }} /></fieldset>}
 
 					{boards.length ? (
 						boards.map((board) => (
 							<BoardReviewCard
 								key={board.id}
 								board={board}
+								editing={editingBoardId === board.id}
+								locked={setLocked}
+								onEdit={() => { if (!setLocked) { clearVersionRef.current += 1; setEditingBoardId(board.id) } }}
+								onSaveCards={(hands) => saveCardChanges(board, hands)}
+								onCancelEdit={() => setEditingBoardId(null)}
 								analysis={analysisById[board.id]}
 								onRetryAnalysis={() => retryAnalysis(board.id)}
 								pack={teachingPlan.isOrganised && board.keep ? (teachingPlan.packs[0].boards.includes(board) ? 'A' : 'B') : ''}
@@ -1216,6 +1363,7 @@ export default function GeneratorV2() {
 							<button
 								type="button"
 								onClick={generateSet}
+									disabled={setLocked}
 								className="mt-5 rounded-lg bg-sky-700 px-5 py-3 text-sm font-black text-white shadow-sm hover:bg-sky-800">
 								Generate First Set
 							</button>

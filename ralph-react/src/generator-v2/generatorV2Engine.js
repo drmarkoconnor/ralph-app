@@ -382,6 +382,7 @@ export function createGenerator2SessionSnapshot({
 	warnings,
 	status,
 	showHints,
+	sourceFilename,
 }) {
 	return {
 		presetId,
@@ -398,6 +399,7 @@ export function createGenerator2SessionSnapshot({
 		warnings,
 		status,
 		showHints,
+		sourceFilename,
 	}
 }
 
@@ -1354,29 +1356,35 @@ export function cardsToPbnHand(cards) {
 }
 
 export function boardToExportShape(board, meta) {
+	const source = board.sourceMeta || {}
+	const contract = String(board.importedContract || '').match(/^([1-7])(C|D|H|S|NT)(XX|X)?$/)
+	// PBN sources commonly use MP/IMP. Keep their original text in sourceMeta,
+	// while the Player accepts only MPs/IMPs; other scoring methods stay archival.
+	const scoring = { MP: 'MPs', MPS: 'MPs', IMP: 'IMPs', IMPS: 'IMPs' }[String(source.scoring || meta.scoring || 'MPs').trim().toUpperCase()]
 	return {
-		event: meta.event || 'Club Teaching session',
-		site: meta.site || 'Bristol Bridge Club',
-		date: meta.date || new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
+		event: source.event ?? (meta.event || 'Club Teaching session'),
+		site: source.site ?? (meta.site || 'Bristol Bridge Club'),
+		date: source.date ?? (meta.date || new Date().toISOString().slice(0, 10).replace(/-/g, '.')),
 		board: board.number,
 		dealer: board.dealer,
 		vul: board.vul,
-		dealPrefix: board.dealer,
+		dealPrefix: board.dealPrefix || board.dealer,
 		hands: {
 			N: cardsToPbnHand(board.hands.N),
 			E: cardsToPbnHand(board.hands.E),
 			S: cardsToPbnHand(board.hands.S),
 			W: cardsToPbnHand(board.hands.W),
 		},
-		auctionStart: board.auctionText.trim() ? board.dealer : undefined,
+		...(contract ? { contract: { level: Number(contract[1]), strain: contract[2], dbl: contract[3] || '' }, declarer: board.importedDeclarer } : {}),
+		auctionStart: board.auctionText.trim() ? (board.auctionStart || board.dealer) : undefined,
 		auction: board.auctionText.trim()
 			? board.auctionText.trim().split(/\s+/).map((call) => (call.toUpperCase() === 'P' ? 'P' : call.toUpperCase()))
 			: undefined,
 		notes: board.notes ? [board.notes] : [],
 		ext: {
-			system: meta.system || 'ACOL 12-14 1NT',
+			system: source.system ?? (meta.system || 'ACOL 12-14 1NT'),
 			theme: board.topicTitle,
-			scoring: meta.scoring || 'MPs',
+			scoring,
 		},
 	}
 }

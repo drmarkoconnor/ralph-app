@@ -176,7 +176,7 @@ export function renumberKeptBoards(boards, startNumber) {
 			number: row.toNumber,
 			dealer: row.toDealer,
 			vul: row.toVul,
-			...(row.dealerChanged ? { auction: [], auctionText: '', suggestedAuction: [], suggestedAuctionText: '' } : {}),
+			...(row.dealerChanged ? { auction: [], auctionText: '', auctionStart: row.toDealer, suggestedAuction: [], suggestedAuctionText: '', importedContract: undefined, importedDeclarer: undefined } : {}),
 			...(row.requiresReview ? {
 				needsTeachingReview: true,
 				teachingReviewReason: `Renumbered from board ${row.fromNumber}: ${changes.join('; ')}. Review the auction and Teacher Notes before exporting or playing.`,
@@ -196,6 +196,6 @@ export function getBoardExportIssue(boards) {
 	const duplicates = [...new Set(numbers.filter((number, index) => numbers.indexOf(number) !== index))]
 	if (duplicates.length) return `Duplicate board number${duplicates.length === 1 ? '' : 's'}: ${duplicates.join(', ')}. Give each kept board a unique number before exporting or playing.`
 	const review = getTeachingReviewBoards(kept)
-	if (review.length) return `Review the auction and Teacher Notes for board${review.length === 1 ? '' : 's'} ${review.map((board) => board.number).join(', ')} after renumbering, then mark them reviewed before exporting or playing.`
+	if (review.length) return `Review the auction and Teacher Notes for board${review.length === 1 ? '' : 's'} ${review.map((board) => board.number).join(', ')} after changes, then mark them reviewed before exporting or playing.`
 	return ''
 }
