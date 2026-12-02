@@ -1,6 +1,6 @@
 # Ralph Bridge Teaching App — User Guide
 
-Updated 29 November 2026. This guide describes the current screens reached from
+Updated 30 November 2026. This guide describes the current screens reached from
 Home. The in-app **Instructions** page covers preparation and printing;
 **Guide** in the Player opens the detailed Player Guide.
 
@@ -168,6 +168,83 @@ Use **Play** or **Play Kept** to open generated hands directly in the Player,
 including their available Teacher Notes and auctions. The Player's own **Save PBN**
 saves the current board with its teaching auction and contract; use the
 Generator's **Export Dealer4 PBN** for the physical dealing machine.
+
+## Teach a topic in a short lecture
+
+Choose **Teach a topic** on Home, or open `/teach`. This is a separate workspace
+for bringing a short explanation to life. The normal Bridge Player still opens
+and plays PBNs, competition hands and guided lessons as before.
+
+Start with **A finesse: position changes the result** or **Establish a long
+suit—and keep an entry**. Each opens an editable copy with two contrasting
+examples. These are five-card and six-card teaching positions in no-trumps;
+the trick counts describe those remaining cards, not a full-deal contract
+score. The long-suit comparison uses the displayed defensive replies.
+
+1. Use **Back** and **Next point** to move between prepared teaching moments.
+   Each restores its cards, reveals, focused suit and highlights immediately.
+2. Click legal cards to explore a suggestion from the room. You control all
+   four seats; nothing plays automatically. **Undo card** reverses one play.
+3. Use each hand's **Reveal** or **Hide**, or **Reveal all**. **Focus** shows one
+   suit without removing the other cards. Choose **All suits** when you need
+   to play a card in another suit.
+4. Choose **Highlight cards**, click visible cards to outline them, then
+   **Finish highlighting** before playing again.
+5. **Return to teaching point** restores the current saved moment after an
+   exploration. **Reset example** returns to its first teaching point.
+
+To prepare your own sequence, play, reveal or highlight the cards and enter a
+**Teaching point title** and **Question or explanation for the room**.
+**Add teaching point** saves that exact moment after the current point.
+**Update this point** replaces the current point with the moment now shown.
+Title and explanation edits remain drafts until you choose one of these point
+buttons. Navigation and file saving wait until you add or update the point, or
+choose **Discard text edits**. Discarding text leaves the displayed cards and
+settings unchanged.
+
+**Duplicate example** copies an example with all its teaching points.
+**Change cards / variation** opens a card editor and saves a separate example
+with a fresh opening position. Click one card in each of two hands to swap
+them, use **Undo card change** if needed, then **Save new example**. The original
+example and its prepared sequence stay available. Rehearse the changed cards
+and add new teaching points for that variation.
+
+**Copy a PBN board** lets you select one board from a file and review its cards,
+first player, declarer and optional contract in the editor. It becomes a separate
+lecture example; the original PBN is unchanged. This does not import a recorded
+auction or play sequence into the lecture.
+
+**Arrange selected cards** starts a new example. Choose **Playable hand** for
+13 cards per seat or equal smaller hands for a legal end position. Choose
+**Selected cards** for a diagram containing only the holdings you need; it can
+be revealed and highlighted but cannot be played or scored. Cards omitted from
+an illustration are not treated as actual voids.
+
+**Present lecture** hides the preparation panels while keeping the teaching
+controls available. The title and explanation remain visible to the audience;
+there is no private speaker-notes or second-screen presenter view. Use
+**Finish presenting · Esc** to return. Arrow keys or Page Up/Page Down move
+between points, **U** undoes a card, and **R** returns to the current saved
+point. These shortcuts do not operate inside editing fields.
+
+Prepared work appears under **Your saved work in this browser**. Live
+explorations are temporary until saved as a teaching point. **Save lecture**
+downloads a portable `.ralph` file; **Open lecture** opens an editable copy on
+this or another device. Earlier `.ralph-lecture.json` and lecture `.json` files
+still open. A `.ralph` file contains the cards, captions, prepared play,
+reveals, focus and highlights for the lecture. It is separate from the
+Generator's Dealer4-compatible `.pbn` export; use PBN for the dealing machine
+and normal Player. Browser storage is not a permanent
+backup, so save a file after preparing your lecture. Lecture play and editing
+use no AI calls or remote service; loading the app still requires its normal
+web delivery, and this is not an installed offline app.
+
+To move a lecture between computers, finish **Add teaching point** or
+**Update this point**, choose **Save lecture**, then copy the downloaded
+`.ralph` file. On the other computer, open **Teach a topic → Open lecture**
+and select that file. Open it through the app; installing a system file
+association or double-click launcher is not required. The readable file format
+is documented in [Ralph lecture format](documents/ralph-file-format.md).
 
 ## Use the Player with a teaching group
 

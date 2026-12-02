@@ -14,6 +14,12 @@ Key features:
 - Strict Dealer4 PBN export for physical dealing, separate from teaching material
 - Classroom Player V3 with South practice bidding, contract check, card play,
   replay and clean presentation mode
+- Separate **Teach a topic** lecture workspace at `/teach`, sharing the Player's
+  card visuals while giving the teacher manual control of every seat
+- Editable finesse and long-suit examples, saved teaching points, reveal and
+  highlight controls, card variations, and portable `.ralph` lecture files
+  ([version-one file format](documents/ralph-file-format.md)); earlier lecture
+  JSON files remain readable, and Dealer4 PBN export is unchanged
 - Human-style local computer play using sampled hidden deals and DDS, without
   revealing concealed hands or making paid API calls
 - Compact, authenticated manual AI Coach for eligible bidding and play decisions
@@ -25,6 +31,8 @@ Key features:
 
 Full non-technical user documentation: see <a href="./HELP.md">HELP.md</a>.
 The rendered guides are `/instructions` and `/player/help`.
+The lecture workflow is described in `HELP.md` and
+`documents/2026-11-30-teach-a-topic.md`.
 
 Developer quick start:
 
@@ -40,6 +48,11 @@ Structure overview:
 - `src/pages/Instructions.jsx` – In-app preparation and teaching guide
 - `src/pages/PlayerHelp.jsx` – Detailed in-app Player Guide
 - `src/pages/PlayerV2.jsx` – Current classroom teaching / play interface
+- `src/pages/Lectures.jsx` – Separate lecture preparation and presentation controller
+- `src/components/BridgeTablePieces.jsx` – Shared card, hand and trick visuals
+- `src/lecture/lectureModel.js` – Validated lecture files and deterministic manual play
+- `src/lecture/LectureExampleEditor.jsx` – Full-hand, end-position and illustration editor
+- `src/lecture/lectureLibrary.js` – Original finesse and long-suit lecture examples
 - `src/player-v2/humanComputerPlay.js` – Spoiler-safe sampled computer-play engine
 - `src/pages/Competitions.jsx` – Curated competition replay catalogue
 - `src/pages/Tutorials.jsx` – Offline guided lesson catalogue

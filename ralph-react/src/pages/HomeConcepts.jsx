@@ -21,6 +21,11 @@ function PrimaryActions({ light }) {
 				Bridge Player
 			</Link>
 			<Link
+				to="/teach"
+				className={`${primaryBase} bg-emerald-800 text-white shadow-emerald-950/20 hover:bg-emerald-700 focus:ring-emerald-300/50`}>
+				Teach a topic
+			</Link>
+			<Link
 				to="/lessons"
 				className={`${primaryBase} bg-amber-300 text-slate-950 shadow-amber-950/20 hover:bg-amber-200 focus:ring-amber-300/50`}>
 				Guided Lessons
@@ -144,7 +149,7 @@ export function ConceptHome({ concept, showConceptNav = true }) {
 						</span>
 					</Link>
 					<p className={`mt-7 max-w-xl text-sm font-semibold leading-6 ${concept.light ? 'text-slate-600' : 'text-white/64'}`}>
-						Generator and Player are the primary workflow. Instructions and the walkthrough remain available when you need support.
+						Prepare boards, play a hand, or bring a short lecture to life with Teach a topic. Instructions and the walkthrough remain available when you need support.
 					</p>
 				</div>
 			</main>
